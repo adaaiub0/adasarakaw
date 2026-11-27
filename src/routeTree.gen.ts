@@ -15,7 +15,9 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedReportRouteImport } from './routes/_authenticated/report'
+import { Route as AuthenticatedSeminarRouteImport } from './routes/_authenticated/seminar'
 import { Route as ApiReportRouteImport } from './routes/api/report'
+import { Route as ApiSeminarRouteImport } from './routes/api/seminar'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,9 +48,19 @@ const AuthenticatedReportRoute = AuthenticatedReportRouteImport.update({
   path: '/report',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedSeminarRoute = AuthenticatedSeminarRouteImport.update({
+  id: '/seminar',
+  path: '/seminar',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const ApiReportRoute = ApiReportRouteImport.update({
   id: '/api/report',
   path: '/api/report',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiSeminarRoute = ApiSeminarRouteImport.update({
+  id: '/api/seminar',
+  path: '/api/seminar',
   getParentRoute: () => rootRouteImport,
 } as any)
 
@@ -58,7 +70,9 @@ export interface FileRoutesByFullPath {
   '/reset-password': typeof ResetPasswordRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/report': typeof AuthenticatedReportRoute
+  '/seminar': typeof AuthenticatedSeminarRoute
   '/api/report': typeof ApiReportRoute
+  '/api/seminar': typeof ApiSeminarRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -66,7 +80,9 @@ export interface FileRoutesByTo {
   '/reset-password': typeof ResetPasswordRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/report': typeof AuthenticatedReportRoute
+  '/seminar': typeof AuthenticatedSeminarRoute
   '/api/report': typeof ApiReportRoute
+  '/api/seminar': typeof ApiSeminarRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -76,15 +92,31 @@ export interface FileRoutesById {
   '/reset-password': typeof ResetPasswordRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/report': typeof AuthenticatedReportRoute
+  '/_authenticated/seminar': typeof AuthenticatedSeminarRoute
   '/api/report': typeof ApiReportRoute
+  '/api/seminar': typeof ApiSeminarRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/auth' | '/reset-password' | '/dashboard' | '/report' | '/api/report'
+    | '/'
+    | '/auth'
+    | '/reset-password'
+    | '/dashboard'
+    | '/report'
+    | '/seminar'
+    | '/api/report'
+    | '/api/seminar'
   fileRoutesByTo: FileRoutesByTo
   to:
-    '/' | '/auth' | '/reset-password' | '/dashboard' | '/report' | '/api/report'
+    | '/'
+    | '/auth'
+    | '/reset-password'
+    | '/dashboard'
+    | '/report'
+    | '/seminar'
+    | '/api/report'
+    | '/api/seminar'
   id:
     | '__root__'
     | '/'
@@ -93,7 +125,9 @@ export interface FileRouteTypes {
     | '/reset-password'
     | '/_authenticated/dashboard'
     | '/_authenticated/report'
+    | '/_authenticated/seminar'
     | '/api/report'
+    | '/api/seminar'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -102,6 +136,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiReportRoute: typeof ApiReportRoute
+  ApiSeminarRoute: typeof ApiSeminarRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -148,11 +183,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedReportRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/seminar': {
+      id: '/_authenticated/seminar'
+      path: '/seminar'
+      fullPath: '/seminar'
+      preLoaderRoute: typeof AuthenticatedSeminarRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/report': {
       id: '/api/report'
       path: '/api/report'
       fullPath: '/api/report'
       preLoaderRoute: typeof ApiReportRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/seminar': {
+      id: '/api/seminar'
+      path: '/api/seminar'
+      fullPath: '/api/seminar'
+      preLoaderRoute: typeof ApiSeminarRouteImport
       parentRoute: typeof rootRouteImport
     }
   }
@@ -161,11 +210,13 @@ declare module '@tanstack/react-router' {
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedReportRoute: typeof AuthenticatedReportRoute
+  AuthenticatedSeminarRoute: typeof AuthenticatedSeminarRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedReportRoute: AuthenticatedReportRoute,
+  AuthenticatedSeminarRoute: AuthenticatedSeminarRoute,
 }
 
 const AuthenticatedRouteRouteWithChildren =
@@ -177,6 +228,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ApiReportRoute: ApiReportRoute,
+  ApiSeminarRoute: ApiSeminarRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

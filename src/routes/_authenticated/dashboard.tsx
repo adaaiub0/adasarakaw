@@ -20,7 +20,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 
 const tools = [
   { icon: FileText, title: "ڕاپۆرتی زانکۆیی", desc: "ڕاپۆرتێکی ئەکادیمی تەواو بە AI دروست بکە.", to: "/report" as const },
-  { icon: Presentation, title: "سیمینار", desc: "سلایدی مۆدێرن و پیشەیی بۆ پێشکەشکردن." },
+  { icon: Presentation, title: "سیمینار", desc: "سلایدی مۆدێرن و پیشەیی بۆ پێشکەشکردن.", to: "/seminar" as const },
   { icon: Brain, title: "یاریدەدەری AI", desc: "پرسیار بکە و وەڵامی زیرەک وەربگرە." },
 ];
 
