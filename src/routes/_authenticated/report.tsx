@@ -8,7 +8,7 @@ import { SiteHeader } from "@/components/site-header";
 import { generateReport } from "@/lib/report.functions";
 
 const SNAP_URL =
-  "https://www.snapchat.com/add/haryad-nabaz?share_id=zmD5jvufQme7v3_PoDl3Sw&locale=en_US";
+  "https://www.snapchat.com/@vx.ada00?sender_web_id=e01e63f9-a59b-4611-8004-8044d40a74b1";
 const SUB_KEY = "snap-subscribed";
 
 export const Route = createFileRoute("/_authenticated/report")({
