@@ -37,9 +37,9 @@ function Index() {
 
       <section className="hero-glow px-4 pb-28 pt-16 text-center">
         <span className="inline-flex items-center gap-2 rounded-full border bg-secondary px-4 py-2 text-sm"><Sparkles className="size-4 text-cyan" />نوێترین تەکنەلۆجیای AI</span>
-        <h1 className="text-brand mt-8 text-5xl font-extrabold md:text-7xl">ئەندازیار هەریاد</h1>
+        <h1 className="text-brand mt-8 text-5xl font-extrabold md:text-7xl">ئەدا سەرەکەو</h1>
         <p className="mt-6 text-2xl font-bold">ئەکادیمی نوێ بۆ قوتابی نوێ</p>
-        <p className="mt-4 text-muted-foreground">ڕاپۆرتی زانکۆیی و سیمیناری پیشەیی دروست بکە بە چەند چرکەیەک</p>
+        <p className="mt-4 text-muted-foreground">ڕاپۆرتی زانکۆ و سیمیناری پیشەیی دروست بکە بە چەند چرکەیەک</p>
         <div className="mt-10 flex flex-wrap justify-center gap-4">
           <a href="#" className="flex items-center gap-2 rounded-xl bg-brand px-8 py-4 font-semibold text-primary-foreground"><Zap className="size-4" />دەستپێبکە بەخۆڕایی</a>
           <a href="#features" className="rounded-xl border bg-secondary px-8 py-4 font-semibold">بزانە چۆن کاردەکات</a>
@@ -60,8 +60,8 @@ function Index() {
       </section>
 
       <section className="mx-auto max-w-3xl px-4 py-16 text-center">
-        <h2 className="text-brand text-4xl font-extrabold">دەربارەی من</h2>
-        <p className="mt-6 leading-loose text-muted-foreground">من هەریاد نەبەزم، قوتابی بەشی ئەندازیاری لە زانکۆی (الجامعة التقنیة الوسطی) لە شاری بەغداد. ئەگەر بیرۆکەی کارت هەیە و نازانی چۆن بەرەو پێشی ببەیت، ئێستا پەیوەندیم پێوە بکە.</p>
+        <h2 className="text-brand text-4xl font-extrabold"></h2>
+        <p className="mt-6 leading-loose text-muted-foreground"></p>
         <a href="#" className="mt-8 inline-block rounded-xl bg-brand px-8 py-4 font-semibold text-primary-foreground">پەیوەندیم پێوە بکە</a>
       </section>
     </div>
