@@ -92,7 +92,7 @@ function AuthPage() {
           toast.error(error.message);
           return;
         }
-        // Email confirmation is on: no session yet until the link is clicked.
+        // Auto-confirm is on, so signup normally returns a session right away.
         if (data.session) {
           await finishSignIn();
           return;
