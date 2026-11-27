@@ -29,4 +29,4 @@ use the editor.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
 
-- AI calls go through server functions in src/server/*.functions.ts using @lovable.dev/ai-gateway — keeps prompts and keys server-side.
+- AI calls go through server functions in src/lib/*.functions.ts (never src/server/, which is blocked from client bundles) using @lovable.dev/ai-gateway — keeps prompts and keys server-side.

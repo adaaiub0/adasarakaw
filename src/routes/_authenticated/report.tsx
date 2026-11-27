@@ -5,7 +5,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { SiteHeader } from "@/components/site-header";
-import { generateReport } from "@/server/report.functions";
+import { generateReport } from "@/lib/report.functions";
 
 const SNAP_URL =
   "https://www.snapchat.com/add/haryad-nabaz?share_id=zmD5jvufQme7v3_PoDl3Sw&locale=en_US";
