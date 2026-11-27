@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useServerFn } from "@tanstack/react-start";
 import { Copy, Download, FileText, Loader2, Sparkles } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { SiteHeader } from "@/components/site-header";
-import { generateReport } from "@/lib/report.functions";
+import { supabase } from "@/integrations/supabase/client";
+import { wordsPerPage } from "@/lib/report-prompt";
 
 const SNAP_URL =
   "https://www.snapchat.com/@vx.ada00?sender_web_id=e01e63f9-a59b-4611-8004-8044d40a74b1";
@@ -72,7 +72,6 @@ function ReportPage() {
 }
 
 function ReportForm() {
-  const run = useServerFn(generateReport);
   const [title, setTitle] = useState("");
   const [university, setUniversity] = useState("");
   const [pages, setPages] = useState(5);
@@ -81,21 +80,58 @@ function ReportForm() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState("");
 
+  const [startedAt, setStartedAt] = useState(0);
+  const [now, setNow] = useState(0);
+  useEffect(() => {
+    if (!busy) return;
+    const t = setInterval(() => setNow(Date.now()), 500);
+    return () => clearInterval(t);
+  }, [busy]);
+
+  const target = pages * wordsPerPage;
+  const words = result.trim() ? result.trim().split(/\s+/).length : 0;
+  const pct = busy ? Math.min(97, Math.round((words / target) * 100)) : result ? 100 : 0;
+  const secs = busy && startedAt ? Math.max(0, Math.round((now - startedAt) / 1000)) : 0;
+
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
+    setResult("");
+    setStartedAt(Date.now());
+    setNow(Date.now());
     try {
-      const r = await run({
-        data: {
+      const { data: s } = await supabase.auth.getSession();
+      const res = await fetch("/api/report", {
+        method: "POST",
+        headers: { "content-type": "application/json", authorization: `Bearer ${s.session?.access_token ?? ""}` },
+        body: JSON.stringify({
           title,
           pages,
           language,
           ...(university.trim() ? { university } : {}),
           ...(notes.trim() ? { notes } : {}),
-        },
+        }),
       });
-      if (r.ok) setResult(r.text);
-      else toast.error(r.error);
+      if (!res.ok || !res.body) {
+        toast.error(res.status === 429 ? "داواکاری زۆرە، کەمێکی تر هەوڵ بدەرەوە." : res.status === 402 ? "باڵانسی AI تەواو بووە." : "هەڵەیەک ڕوویدا، دووبارە هەوڵ بدەرەوە.");
+        return;
+      }
+      const reader = res.body.getReader();
+      const dec = new TextDecoder();
+      let text = "";
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        text += dec.decode(value, { stream: true });
+        if (text.includes("[[ERROR]]")) {
+          text = text.replace(/\s*\[\[ERROR\]\]/, "");
+          toast.error("نووسین ڕاوەستا، دووبارە هەوڵ بدەرەوە.");
+          setResult(text);
+          break;
+        }
+        setResult(text);
+      }
+      if (!text.trim()) toast.error("هیچ دەقێک دروست نەبوو، دووبارە هەوڵ بدەرەوە.");
     } catch {
       toast.error("هەڵەیەک ڕوویدا، دووبارە هەوڵ بدەرەوە.");
     } finally {
@@ -154,15 +190,29 @@ function ReportForm() {
         </button>
       </form>
 
+      {busy && (
+        <div className="mt-4 rounded-xl border bg-card p-4" role="status" aria-label="report-progress">
+          <div className="mb-2 flex justify-between text-sm text-muted-foreground">
+            <span>{words === 0 ? "AI بیر دەکاتەوە..." : `${words} / ~${target} وشە نووسرا`}</span>
+            <span>{pct}% · {secs} چرکە</span>
+          </div>
+          <div className="h-2 overflow-hidden rounded-full bg-muted">
+            <div className="h-full bg-brand transition-all duration-500" style={{ width: `${Math.max(pct, 3)}%` }} />
+          </div>
+        </div>
+      )}
+
       {result && (
-        <section className="mt-8 rounded-2xl border bg-card p-6">
+        <section aria-label="report-result" className="mt-8 rounded-2xl border bg-card p-6">
           <div className="mb-4 flex gap-2">
+            {!busy && (<>
             <button onClick={() => { void navigator.clipboard.writeText(result); toast.success("کۆپی کرا"); }} className="flex items-center gap-1 rounded-lg border px-3 py-1.5 text-sm">
               <Copy className="size-4" /> کۆپی
             </button>
             <button onClick={download} className="flex items-center gap-1 rounded-lg border px-3 py-1.5 text-sm">
               <Download className="size-4" /> داگرتن
             </button>
+            </>)}
           </div>
           <div className="whitespace-pre-wrap leading-8">{result}</div>
         </section>
