@@ -58,9 +58,9 @@ function AuthPage() {
   const [emailSent, setEmailSent] = useState(false);
 
   async function finishSignIn() {
-    const target = redirect ?? "/";
-    if (target === "/") {
-      await navigate({ to: "/" });
+    const target = redirect ?? "/dashboard";
+    if (target === "/dashboard") {
+      await navigate({ to: "/dashboard" });
       return;
     }
     await router.navigate({ href: target, replace: true });
@@ -70,8 +70,8 @@ function AuthPage() {
   // heading instead of staring at a form they do not need.
   useEffect(() => {
     if (!session) return;
-    const target = redirect ?? "/";
-    if (target === "/") void navigate({ to: "/" });
+    const target = redirect ?? "/dashboard";
+    if (target === "/dashboard") void navigate({ to: "/dashboard" });
     else void router.navigate({ href: target, replace: true });
   }, [session, redirect, navigate, router]);
 

@@ -31,6 +31,9 @@ export function SiteHeader() {
 
           {user ? (
             <>
+              <Link to="/dashboard" className="px-2">
+                داشبۆرد
+              </Link>
               <span className="max-w-40 truncate rounded-lg border bg-secondary px-3 py-1.5">
                 {displayName(user)}
               </span>
