@@ -1,5 +1,7 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { FileText, Presentation, Sparkles, Zap, Languages } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { FileText, Presentation, Sparkles, Zap } from "lucide-react";
+
+import { SiteHeader } from "@/components/site-header";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -24,16 +26,7 @@ const features = [
 function Index() {
   return (
     <div dir="rtl" className="min-h-screen">
-      <header className="sticky top-0 z-10 border-b bg-background/80 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-3">
-          <div className="grid size-9 place-items-center rounded-lg bg-brand text-primary-foreground"><Sparkles className="size-5" /></div>
-          <nav className="flex items-center gap-3 text-sm">
-            <button className="flex items-center gap-2 rounded-lg border px-3 py-1.5"><Languages className="size-4" />کوردی</button>
-            <a href="#" className="px-2">چوونەژوورەوە</a>
-            <a href="#" className="rounded-lg bg-brand px-3 py-1.5 font-medium text-primary-foreground">خۆتۆمارکردن</a>
-          </nav>
-        </div>
-      </header>
+      <SiteHeader />
 
       <section className="hero-glow px-4 pb-28 pt-16 text-center">
         <span className="inline-flex items-center gap-2 rounded-full border bg-secondary px-4 py-2 text-sm"><Sparkles className="size-4 text-cyan" />نوێترین تەکنەلۆجیای AI</span>
@@ -41,7 +34,7 @@ function Index() {
         <p className="mt-6 text-2xl font-bold">ئەکادیمی نوێ بۆ قوتابی نوێ</p>
         <p className="mt-4 text-muted-foreground">ڕاپۆرتی زانکۆ و سیمیناری پیشەیی دروست بکە بە چەند چرکەیەک</p>
         <div className="mt-10 flex flex-wrap justify-center gap-4">
-          <a href="#" className="flex items-center gap-2 rounded-xl bg-brand px-8 py-4 font-semibold text-primary-foreground"><Zap className="size-4" />دەستپێبکە بەخۆڕایی</a>
+          <Link to="/auth" search={{ mode: "signup" }} className="flex items-center gap-2 rounded-xl bg-brand px-8 py-4 font-semibold text-primary-foreground"><Zap className="size-4" />دەستپێبکە بەخۆڕایی</Link>
           <a href="#features" className="rounded-xl border bg-secondary px-8 py-4 font-semibold">بزانە چۆن کاردەکات</a>
         </div>
       </section>
