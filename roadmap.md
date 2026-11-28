@@ -5,5 +5,6 @@
 - [x] Create `public.profiles` table (display name, username, avatar) with RLS + signup trigger
 - [x] Wire session listener in `__root.tsx` and make header nav reflect signed-in state
 - [x] Add forgot-password + `/reset-password` page
-- [ ] Verify sign-in with a confirmed account end to end (email confirmation stays on, so the
-      confirmation link must be clicked from a real inbox)
+- [x] Verify signed-in dashboard and seminar flow with a temporary test account
+- [x] Add professional seminar slide layouts and background palette selection
+- [ ] Verify real seminar generation, navigation, colors, fullscreen and PDF printing

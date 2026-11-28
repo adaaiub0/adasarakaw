@@ -1,9 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { Copy, Download, Presentation, Loader2, Sparkles } from "lucide-react";
+import { Presentation, Loader2, Sparkles } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 
 import { SiteHeader } from "@/components/site-header";
+import { Button } from "@/components/ui/button";
+import { BackgroundPicker, SeminarDeck, type SlideTheme } from "@/components/seminar-deck";
 import { supabase } from "@/integrations/supabase/client";
 import { wordsPerSlide } from "@/lib/seminar-prompt";
 
@@ -33,7 +35,7 @@ function SeminarPage() {
   return (
     <div dir="rtl" className="min-h-screen bg-background text-foreground">
       <SiteHeader />
-      <main className="mx-auto max-w-3xl px-4 py-10">
+      <main className="mx-auto max-w-6xl px-4 py-10">
         {subscribed === null ? null : subscribed ? (
           <SeminarForm />
         ) : (
@@ -52,7 +54,8 @@ function SeminarPage() {
               سەبسکڕایب لە سناپچات
             </a>
             <div className="mt-4">
-              <button
+              <Button
+                variant="outline"
                 disabled={!clicked}
                 onClick={() => {
                   localStorage.setItem(SUB_KEY, "1");
@@ -61,7 +64,7 @@ function SeminarPage() {
                 className="rounded-lg border px-5 py-2.5 disabled:opacity-50"
               >
                 سەبسکڕایبم کرد، بەردەوام بە
-              </button>
+              </Button>
               {!clicked && <p className="mt-2 text-xs text-muted-foreground">سەرەتا دوگمەی سەبسکڕایب دابگرە</p>}
             </div>
           </div>
@@ -79,6 +82,9 @@ function SeminarForm() {
   const [notes, setNotes] = useState("");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState("");
+  const [theme, setTheme] = useState<SlideTheme>("paper");
+  const [resultLanguage, setResultLanguage] = useState("ku");
+  const [resultUniversity, setResultUniversity] = useState("");
 
   const [startedAt, setStartedAt] = useState(0);
   const [now, setNow] = useState(0);
@@ -97,6 +103,8 @@ function SeminarForm() {
     e.preventDefault();
     setBusy(true);
     setResult("");
+    setResultLanguage(language);
+    setResultUniversity(university);
     setStartedAt(Date.now());
     setNow(Date.now());
     try {
@@ -139,15 +147,6 @@ function SeminarForm() {
     }
   }
 
-  function download() {
-    const blob = new Blob([result], { type: "text/plain;charset=utf-8" });
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `${title || "seminar"}.txt`;
-    a.click();
-    URL.revokeObjectURL(a.href);
-  }
-
   const field = "mt-1 w-full rounded-lg border bg-background px-3 py-2 outline-none focus:border-primary";
 
   return (
@@ -157,7 +156,7 @@ function SeminarForm() {
       </h1>
       <p className="mt-2 text-muted-foreground">زانیارییەکان بنووسە و سلایدەکانی سیمینارەکەت وەربگرە.</p>
 
-      <form onSubmit={onSubmit} className="mt-6 space-y-4 rounded-2xl border bg-card p-6">
+      <form onSubmit={onSubmit} className="mt-6 max-w-3xl space-y-4 rounded-lg border bg-card p-6">
         <label className="block text-sm">
           ناونیشانی سیمینار
           <input required minLength={3} value={title} onChange={(e) => setTitle(e.target.value)} className={field} />
@@ -184,10 +183,11 @@ function SeminarForm() {
           تێبینی زیاتر (ئارەزوومەندانە)
           <textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} className={field} />
         </label>
-        <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand py-2.5 font-medium text-primary-foreground disabled:opacity-60">
+        <BackgroundPicker theme={theme} onChange={setTheme} />
+        <Button disabled={busy} className="w-full bg-brand">
           {busy ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
           {busy ? "دروستدەکرێت..." : "دروستکردنی سیمینار"}
-        </button>
+        </Button>
       </form>
 
       {busy && (
@@ -202,28 +202,7 @@ function SeminarForm() {
         </div>
       )}
 
-      {result && (
-        <section aria-label="seminar-result" className="mt-8 rounded-2xl border bg-card p-6">
-          <div className="mb-4 flex gap-2">
-            {!busy && (<>
-            <button onClick={() => { void navigator.clipboard.writeText(result); toast.success("کۆپی کرا"); }} className="flex items-center gap-1 rounded-lg border px-3 py-1.5 text-sm">
-              <Copy className="size-4" /> کۆپی
-            </button>
-            <button onClick={download} className="flex items-center gap-1 rounded-lg border px-3 py-1.5 text-sm">
-              <Download className="size-4" /> داگرتن
-            </button>
-            </>)}
-          </div>
-          <div className="grid gap-4">
-            {result.split(/\n\s*---\s*\n/).filter((x) => x.trim()).map((slide, i) => (
-              <article key={i} className="rounded-xl border bg-background p-5">
-                <div className="mb-2 text-xs text-muted-foreground">سلاید {i + 1}</div>
-                <div className="whitespace-pre-wrap leading-8">{slide.trim()}</div>
-              </article>
-            ))}
-          </div>
-        </section>
-      )}
+      {result && <SeminarDeck text={result} theme={theme} onThemeChange={setTheme} language={resultLanguage} university={resultUniversity} busy={busy} />}
       <Link to="/dashboard" className="mt-6 inline-block text-sm text-muted-foreground">← گەڕانەوە بۆ داشبۆرد</Link>
     </>
   );

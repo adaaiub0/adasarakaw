@@ -53,3 +53,50 @@
     radial-gradient(40% 60% at 100% 30%, oklch(0.45 0.15 320 / 40%), transparent 70%),
     linear-gradient(oklch(0.2 0.03 250 / 80%), transparent);
 }
+
+/* Presentation colors live here so previews, thumbnails and print share one master. */
+.deck-theme-paper { --slide-bg: #f8fafb; --slide-ink: #172d35; --slide-accent: #007e87; --slide-panel: #e7eff1; --slide-muted: #566c74; }
+.deck-theme-charcoal { --slide-bg: #202426; --slide-ink: #f4f5f2; --slide-accent: #d0ed73; --slide-panel: #303638; --slide-muted: #b5bdb9; }
+.deck-theme-forest { --slide-bg: #123c34; --slide-ink: #f4faf4; --slide-accent: #cdea81; --slide-panel: #204d43; --slide-muted: #b5d2c5; }
+.deck-theme-cherry { --slide-bg: #721f35; --slide-ink: #fff7f6; --slide-accent: #ffd887; --slide-panel: #883148; --slide-muted: #f0c3cd; }
+.deck-theme-ocean { --slide-bg: #e8f4f6; --slide-ink: #173e4d; --slide-accent: #00788b; --slide-panel: #d1e8ed; --slide-muted: #466875; }
+.deck-theme-rose { --slide-bg: #f9eaee; --slide-ink: #4b2738; --slide-accent: #a82754; --slide-panel: #f0d8e1; --slide-muted: #805569; }
+.deck-swatch { background: var(--slide-bg); color: var(--slide-ink); border-color: var(--slide-muted); }
+.deck-slide-host { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--slide-bg); }
+.slide-content { width: 1920px; height: 1080px; position: absolute; left: 50%; top: 50%; margin-left: -960px; margin-top: -540px; transform: scale(var(--scale)); transform-origin: center; overflow: hidden; background: var(--slide-bg); color: var(--slide-ink); padding: 64px 100px; --slide-title-lg: 104px; --slide-title: 80px; --slide-body: 38px; --slide-chrome: 24px; letter-spacing: 0; }
+.slide-top, .slide-bottom { display: flex; justify-content: space-between; align-items: center; font-size: var(--slide-chrome); color: var(--slide-muted); gap: 60px; }
+.slide-top { height: 50px; }
+.slide-main { height: 800px; padding-top: 55px; }
+.slide-heading { margin-bottom: 48px; }
+.slide-kicker { font-size: 24px; color: var(--slide-accent); display: block; margin-bottom: 20px; }
+.slide-title, .slide-title-lg { font-size: var(--slide-title); font-weight: 800; line-height: 1.22; margin: 0; overflow-wrap: anywhere; }
+.slide-title-lg { font-size: var(--slide-title-lg); }
+.slide-body { font-size: var(--slide-body); line-height: 1.5; margin: 0; overflow-wrap: anywhere; }
+.slide-points { display: grid; gap: 24px; }
+.slide-point { display: flex; align-items: flex-start; gap: 30px; padding: 18px 28px; background: var(--slide-panel); }
+.slide-point-number { flex-shrink: 0; font-size: 34px; line-height: 1.7; color: var(--slide-accent); font-weight: 700; }
+.slide-points-grid { grid-template-columns: 1fr 1fr; gap: 28px; }
+.slide-points-grid .slide-point { min-height: 190px; flex-direction: column; gap: 10px; padding: 26px 36px; }
+.slide-bookend .slide-main { display: grid; grid-template-columns: 1.1fr 1fr; align-items: center; gap: 85px; padding-top: 0; }
+.slide-bookend .slide-heading { margin: 0; }
+.slide-bookend .slide-point { background: none; padding: 14px 0; }
+.slide-bottom { border-top: 1px solid var(--slide-muted); padding-top: 28px; }
+.slide-bottom > :first-child { max-width: 1400px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.deck-navigation { display: flex; justify-content: center; align-items: center; gap: 12px; padding-top: 16px; }
+.deck-thumbnail { min-width: 0; white-space: normal; }
+.deck-thumbnail > .deck-slide-host { width: 100%; }
+.deck-presenter { position: fixed; inset: 0; z-index: 100; background: var(--background); display: flex; align-items: center; justify-content: center; }
+.deck-presenter > .deck-slide-host { width: min(100vw, 177.7778vh); height: min(100vh, 56.25vw); }
+.deck-presenter .deck-navigation { position: absolute; bottom: 20px; background: var(--background); padding: 8px; border-radius: 8px; }
+.deck-exit { position: absolute; top: 20px; right: 20px; z-index: 101; }
+.deck-print { display: none; }
+@media print {
+  @page { size: 1920px 1080px; margin: 0; }
+  body * { visibility: hidden; }
+  .deck-print, .deck-print * { visibility: visible; }
+  .deck-print { display: block; position: absolute; inset: 0; z-index: 200; }
+  .deck-print-page { width: 1920px; height: 1080px; break-after: page; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .deck-print-page:last-child { break-after: auto; }
+  .deck-print-page .deck-slide-host { width: 1920px; height: 1080px; }
+  .deck-print-page .slide-content { transform: none; }
+}

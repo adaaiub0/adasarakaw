@@ -30,3 +30,4 @@ use the editor.
 <!-- LOVABLE:END -->
 
 - AI calls go through server functions in src/lib/*.functions.ts (never src/server/, which is blocked from client bundles) using @lovable.dev/ai-gateway — keeps prompts and keys server-side.
+- Seminar presentation views use one 1920×1080 ScaledSlide and shared CSS palette tokens for canvas, overview, fullscreen and print; parse Markdown into slide data so presenter notes stay outside audience content.
