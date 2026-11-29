@@ -55,7 +55,7 @@ function Index() {
       <section className="mx-auto max-w-3xl px-4 py-16 text-center">
         <h2 className="text-brand text-4xl font-extrabold"></h2>
         <p className="mt-6 leading-loose text-muted-foreground"></p>
-        <a href="#" className="mt-8 inline-block rounded-xl bg-brand px-8 py-4 font-semibold text-primary-foreground">پەیوەندیم پێوە بکە</a>
+        <a href="https://t.me/ada_aiub" target="_blank" rel="noreferrer" className="mt-8 inline-block rounded-xl bg-brand px-8 py-4 font-semibold text-primary-foreground">پەیوەندیم پێوە بکە</a>
       </section>
     </div>
   );
