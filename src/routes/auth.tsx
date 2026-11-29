@@ -21,12 +21,12 @@ const authSearchSchema = z.object({
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "چوونەژوورەوە و خۆتۆمارکردن — ئەدا سەرەکەو" },
+      { title: "چوونەژوورەوە و خۆتۆمارکردن — Sarakaw Dev" },
       {
         name: "description",
         content: "هەژمارێکی نوێ دروست بکە یان بچۆژوورەوە بۆ دروستکردنی ڕاپۆرت و سیمیناری بە AI.",
       },
-      { property: "og:title", content: "چوونەژوورەوە و خۆتۆمارکردن — ئەدا سەرەکەو" },
+      { property: "og:title", content: "چوونەژوورەوە و خۆتۆمارکردن — Sarakaw Dev" },
       {
         property: "og:description",
         content: "هەژمارێکی نوێ دروست بکە یان بچۆژوورەوە بۆ دروستکردنی ڕاپۆرت و سیمیناری بە AI.",

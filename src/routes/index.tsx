@@ -6,9 +6,9 @@ import { SiteHeader } from "@/components/site-header";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "ئەندازیار هەریاد — ڕاپۆرت و سیمیناری AI" },
+      { title: "Sarakaw Dev — ڕاپۆرت و سیمیناری AI" },
       { name: "description", content: "ڕاپۆرتی زانکۆیی و سیمیناری پیشەیی دروست بکە بە چەند چرکەیەک بە یارمەتی AI." },
-      { property: "og:title", content: "ئەندازیار هەریاد" },
+      { property: "og:title", content: "Sarakaw Dev" },
       { property: "og:description", content: "ئەکادیمی نوێ بۆ قوتابی نوێ — ڕاپۆرت و سیمیناری AI." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -30,7 +30,7 @@ function Index() {
 
       <section className="hero-glow px-4 pb-28 pt-16 text-center">
         <span className="inline-flex items-center gap-2 rounded-full border bg-secondary px-4 py-2 text-sm"><Sparkles className="size-4 text-cyan" />نوێترین تەکنەلۆجیای AI</span>
-        <h1 className="text-brand mt-8 text-5xl font-extrabold md:text-7xl">ئەدا سەرەکەو</h1>
+        <h1 className="text-brand mt-8 text-5xl font-extrabold md:text-7xl">Sarakaw Dev</h1>
         <p className="mt-6 text-2xl font-bold">ئەکادیمی نوێ بۆ قوتابی نوێ</p>
         <p className="mt-4 text-muted-foreground">ڕاپۆرتی زانکۆ و سیمیناری پیشەیی دروست بکە بە چەند چرکەیەک</p>
         <div className="mt-10 flex flex-wrap justify-center gap-4">

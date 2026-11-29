@@ -7,9 +7,9 @@ import { useAuthSession } from "@/hooks/use-auth-session";
 export const Route = createFileRoute("/_authenticated/dashboard")({
   head: () => ({
     meta: [
-      { title: "داشبۆرد — ئەدا سەرەکەو" },
+      { title: "داشبۆرد — Sarakaw Dev" },
       { name: "description", content: "ڕاپۆرت و سیمینارەکانت لێرە دروست بکە و بەڕێوەیان ببە." },
-      { property: "og:title", content: "داشبۆرد — ئەدا سەرەکەو" },
+      { property: "og:title", content: "داشبۆرد — Sarakaw Dev" },
       { property: "og:description", content: "ڕاپۆرت و سیمینارەکانت لێرە دروست بکە و بەڕێوەیان ببە." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

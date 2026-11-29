@@ -40,7 +40,7 @@ export function ScaledSlide({ slide, index, total, theme, language, university =
   const bookend = index === 0 || index === total - 1;
   return <div ref={host} className={`deck-slide-host deck-theme-${theme}`}>
     <article dir={language === "en" ? "ltr" : "rtl"} className={`slide-content ${bookend ? "slide-bookend" : ""}`} style={{ "--scale": scale } as CSSProperties}>
-      <header className="slide-top"><span>{university || "ئەدا سەرەکەو"}</span><span>SEMINAR / {String(index + 1).padStart(2, "0")}</span></header>
+      <header className="slide-top"><span>{university || "Sarakaw Dev"}</span><span>SEMINAR / {String(index + 1).padStart(2, "0")}</span></header>
       <div className="slide-main">
         <div className="slide-heading"><span className="slide-kicker">{String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}</span><h2 className={bookend ? "slide-title-lg" : "slide-title"}>{slide.title}</h2></div>
         <div className={`slide-points ${!bookend && index % 2 === 0 && slide.points.length <= 4 ? "slide-points-grid" : ""}`}>

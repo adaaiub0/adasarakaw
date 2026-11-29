@@ -11,15 +11,15 @@ import { Label } from "@/components/ui/label";
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
-      { title: "نوێکردنەوەی وشەی نهێنی — ئەدا سەرەکەو" },
+      { title: "نوێکردنەوەی وشەی نهێنی — Sarakaw Dev" },
       {
         name: "description",
-        content: "وشەی نهێنی نوێ دابنێ بۆ گەڕانەوە بۆ هەژمارەکەت لە ئەدا سەرەکەو.",
+        content: "وشەی نهێنی نوێ دابنێ بۆ گەڕانەوە بۆ هەژمارەکەت لە Sarakaw Dev.",
       },
-      { property: "og:title", content: "نوێکردنەوەی وشەی نهێنی — ئەدا سەرەکەو" },
+      { property: "og:title", content: "نوێکردنەوەی وشەی نهێنی — Sarakaw Dev" },
       {
         property: "og:description",
-        content: "وشەی نهێنی نوێ دابنێ بۆ گەڕانەوە بۆ هەژمارەکەت لە ئەدا سەرەکەو.",
+        content: "وشەی نهێنی نوێ دابنێ بۆ گەڕانەوە بۆ هەژمارەکەت لە Sarakaw Dev.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

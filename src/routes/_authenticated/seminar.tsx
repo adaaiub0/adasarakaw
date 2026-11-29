@@ -16,9 +16,9 @@ const SUB_KEY = "snap-subscribed";
 export const Route = createFileRoute("/_authenticated/seminar")({
   head: () => ({
     meta: [
-      { title: "سیمیناری AI — ئەدا سەرەکەو" },
+      { title: "سیمیناری AI — Sarakaw Dev" },
       { name: "description", content: "سلایدی سیمیناری مۆدێرن و پیشەیی بە زیرەکی دەستکرد دروست بکە." },
-      { property: "og:title", content: "سیمیناری AI — ئەدا سەرەکەو" },
+      { property: "og:title", content: "سیمیناری AI — Sarakaw Dev" },
       { property: "og:description", content: "سلایدی سیمیناری مۆدێرن و پیشەیی بە زیرەکی دەستکرد دروست بکە." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

@@ -14,9 +14,9 @@ const SUB_KEY = "snap-subscribed";
 export const Route = createFileRoute("/_authenticated/report")({
   head: () => ({
     meta: [
-      { title: "ڕاپۆرتی زانکۆیی AI — ئەدا سەرەکەو" },
+      { title: "ڕاپۆرتی زانکۆیی AI — Sarakaw Dev" },
       { name: "description", content: "ڕاپۆرتی ئەکادیمی تەواو بە زیرەکی دەستکرد دروست بکە." },
-      { property: "og:title", content: "ڕاپۆرتی زانکۆیی AI — ئەدا سەرەکەو" },
+      { property: "og:title", content: "ڕاپۆرتی زانکۆیی AI — Sarakaw Dev" },
       { property: "og:description", content: "ڕاپۆرتی ئەکادیمی تەواو بە زیرەکی دەستکرد دروست بکە." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

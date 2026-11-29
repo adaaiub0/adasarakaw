@@ -83,10 +83,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "ئەندازیار هەریاد" },
+      { title: "Sarakaw Dev" },
       { name: "description", content: "ڕاپۆرت و سیمیناری AI بۆ قوتابیان" },
       { name: "author", content: "Lovable" },
-      { property: "og:title", content: "ئەندازیار هەریاد" },
+      { property: "og:title", content: "Sarakaw Dev" },
       { property: "og:description", content: "ڕاپۆرت و سیمیناری AI بۆ قوتابیان" },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },

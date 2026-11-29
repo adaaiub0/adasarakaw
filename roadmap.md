@@ -7,4 +7,5 @@
 - [x] Add forgot-password + `/reset-password` page
 - [x] Verify signed-in dashboard and seminar flow with a temporary test account
 - [x] Add professional seminar slide layouts and background palette selection
+- [x] Rename brand to "Sarakaw Dev" everywhere (visible brand + page titles)
 - [ ] Verify real seminar generation, navigation, colors, fullscreen and PDF printing
