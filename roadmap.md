@@ -8,4 +8,6 @@
 - [x] Verify signed-in dashboard and seminar flow with a temporary test account
 - [x] Add professional seminar slide layouts and background palette selection
 - [x] Rename brand to "Sarakaw Dev" everywhere (visible brand + page titles)
+- [ ] Fix Kurdish seminar slide overlap and improve PowerPoint-style wording
+- [ ] Add animated 3D slide entrances and AI-generated example illustrations
 - [ ] Verify real seminar generation, navigation, colors, fullscreen and PDF printing

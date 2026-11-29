@@ -11,18 +11,32 @@ export type SeminarInput = z.infer<typeof SeminarInput>;
 
 const LANG = { ku: "Kurdish Sorani", ar: "Arabic", en: "English" } as const;
 
-export const wordsPerSlide = 70;
+export const wordsPerSlide = 55;
 
 export function buildSeminarPrompt(d: SeminarInput) {
-  return `Create a modern, professional seminar presentation in ${LANG[d.language]}.
-Title: ${d.title}
+  return `Create a polished PowerPoint-style seminar in ${LANG[d.language]}.
+Topic: ${d.title}
 ${d.university ? `University/department: ${d.university}\n` : ""}Number of slides: exactly ${d.pages}.
 ${d.notes ? `Extra instructions: ${d.notes}\n` : ""}
-Format each slide as:
-## <slide number>. <slide title>
-- 3 to 5 short bullet points
-> Speaker note: one or two sentences for the presenter.
+Writing rules:
+- Sound like concise professional presentation slides, not an essay or report.
+- One clear idea per slide and a specific title of at most 7 words.
+- Use exactly 3 bullets on content slides. Each bullet is 6–12 words, with parallel wording.
+- Include concrete, realistic examples on at least half of the content slides.
+- Give practical takeaways; avoid filler, repetition, invented statistics, citations, and long paragraphs.
+- Keep every bullet in ${LANG[d.language]}, including Kurdish Sorani when requested.
+- Speaker notes may add useful spoken context in 1–2 sentences without repeating bullets verbatim.
+- Slide 1 is a strong title slide with a subtitle and presenter/university line.
+- The last slide is a brief thank-you and questions slide.
 
-Separate slides with a line containing only ---
-Slide 1 is the title slide, the last slide is "Thank you / Questions". Output only the slides.`;
+Format every slide exactly as:
+## <slide number>. <short slide title>
+- <concise bullet>
+- <concise bullet>
+- <concise bullet>
+Image: <one specific English prompt for a realistic editorial photo illustrating this slide's example>
+> Speaker note: <presenter context>
+
+Separate slides with a line containing only ---.
+For the final questions slide, omit the Image line. Output only the slides.`;
 }

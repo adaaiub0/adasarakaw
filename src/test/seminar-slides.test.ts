@@ -1,19 +1,37 @@
 import { describe, expect, it } from "vitest";
-import { layoutSeminarSlides, parseSeminarSlides } from "@/lib/seminar-slides";
+import { layoutSeminarSlides, parseSeminarSlides, type SeminarSlide } from "@/lib/seminar-slides";
+
+const slide = (points: string[], imagePrompt = ""): SeminarSlide => ({ title: "Topic", points, notes: "Notes", imagePrompt });
 
 describe("professional seminar slides", () => {
-  it("turns generated markdown into headings, bullet content and separate presenter notes", () => {
-    const slides = parseSeminarSlides("## 1. **Cybersecurity**\n- Protect accounts\n- Use strong passwords\n> Speaker note: Introduce security.\n\n---\n\n## 2. Questions\n- Thank you");
-    expect(slides).toEqual([{ title: "Cybersecurity", points: ["Protect accounts", "Use strong passwords"], notes: "Introduce security." }, { title: "Questions", points: ["Thank you"], notes: "" }]);
+  it("turns generated markdown into headings, concise content, notes and visual prompts", () => {
+    const slides = parseSeminarSlides("## 1. **Cybersecurity**\n- Protect accounts\n- Use strong passwords\nImage: A student protecting a laptop account\n> Speaker note: Introduce security.\n\n---\n\n## 2. Questions\n- Thank you");
+    expect(slides).toEqual([
+      { title: "Cybersecurity", points: ["Protect accounts", "Use strong passwords"], notes: "Introduce security.", imagePrompt: "A student protecting a laptop account" },
+      { title: "Questions", points: ["Thank you"], notes: "", imagePrompt: "" },
+    ]);
   });
+
   it("preserves every point when splitting dense content into readable slides", () => {
     const points = ["One", "Two", "Three", "Four", "Five", "Six"];
-    const slides = layoutSeminarSlides([{ title: "Topic", points, notes: "Notes" }]);
+    const slides = layoutSeminarSlides([slide(points)]);
     expect(slides).toHaveLength(2);
-    expect(slides.flatMap((slide) => slide.points)).toEqual(points);
+    expect(slides.flatMap((item) => item.points)).toEqual(points);
     expect(slides[1]?.notes).toBe("Notes");
   });
-  it("keeps the generator's five short bullets together on one slide", () => {
-    expect(layoutSeminarSlides([{ title: "Topic", points: ["One", "Two", "Three", "Four", "Five"], notes: "" }])).toHaveLength(1);
+
+  it("limits illustrated slides to three points to leave room for Kurdish wrapping and a photo", () => {
+    const slides = layoutSeminarSlides([slide(["یەک", "دوو", "سێ", "چوار"], "A classroom example")]);
+    expect(slides).toHaveLength(2);
+    expect(slides[0]?.points).toHaveLength(3);
+    expect(slides[0]?.imagePrompt).toBe("A classroom example");
+    expect(slides[1]?.imagePrompt).toBe("");
+  });
+
+  it("splits long Kurdish bullets before they can overflow the slide", () => {
+    const longPoint = "ئەم نموونەیە ڕووناکییەکی ورد دەدات دەربارەی بەکارهێنانی زیرەکی دەستکرد لە پڕۆژەی زانکۆیی و ژیانی ڕۆژانەدا";
+    const slides = layoutSeminarSlides([slide([longPoint, longPoint, longPoint, longPoint])]);
+    expect(slides.length).toBeGreaterThan(1);
+    expect(slides.flatMap((item) => item.points)).toHaveLength(4);
   });
 });

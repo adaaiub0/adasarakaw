@@ -85,6 +85,7 @@ function SeminarForm() {
   const [theme, setTheme] = useState<SlideTheme>("paper");
   const [resultLanguage, setResultLanguage] = useState("ku");
   const [resultUniversity, setResultUniversity] = useState("");
+  const [autoImages, setAutoImages] = useState(true);
 
   const [startedAt, setStartedAt] = useState(0);
   const [now, setNow] = useState(0);
@@ -184,6 +185,10 @@ function SeminarForm() {
           <textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} className={field} />
         </label>
         <BackgroundPicker theme={theme} onChange={setTheme} />
+        <label className="flex cursor-pointer items-start gap-3 rounded-lg border bg-background p-4 text-sm">
+          <input type="checkbox" checked={autoImages} onChange={(event) => setAutoImages(event.target.checked)} className="mt-1 size-4 accent-primary" />
+          <span><span className="block font-semibold">وێنەی AI بۆ نموونەکان</span><span className="mt-1 block text-xs leading-5 text-muted-foreground">بۆ هەر سلایدێکی نموونە، وێنەیەکی گونجاو بە زیرەکی دەستکرد دروست دەکرێت.</span></span>
+        </label>
         <Button disabled={busy} className="w-full bg-brand">
           {busy ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}
           {busy ? "دروستدەکرێت..." : "دروستکردنی سیمینار"}
@@ -202,7 +207,7 @@ function SeminarForm() {
         </div>
       )}
 
-      {result && <SeminarDeck text={result} theme={theme} onThemeChange={setTheme} language={resultLanguage} university={resultUniversity} busy={busy} />}
+      {result && <SeminarDeck text={result} theme={theme} onThemeChange={setTheme} language={resultLanguage} university={resultUniversity} busy={busy} autoImages={autoImages} topic={title} />}
       <Link to="/dashboard" className="mt-6 inline-block text-sm text-muted-foreground">← گەڕانەوە بۆ داشبۆرد</Link>
     </>
   );

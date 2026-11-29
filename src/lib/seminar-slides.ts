@@ -2,6 +2,7 @@ export interface SeminarSlide {
   title: string;
   points: string[];
   notes: string;
+  imagePrompt: string;
 }
 
 function clean(text: string) {
@@ -13,25 +14,34 @@ export function parseSeminarSlides(text: string): SeminarSlide[] {
     const lines = block.trim().split("\n").map((line) => line.trim()).filter(Boolean);
     const heading = lines.find((line) => /^#{1,3}\s/.test(line)) ?? lines[0] ?? "";
     const notes = lines.filter((line) => line.startsWith(">"));
+    const imageLine = lines.find((line) => /^Image\s*:/i.test(line));
     return {
       title: clean(heading).replace(/^\d+[.)\-:]\s*/, ""),
-      points: lines.filter((line) => line !== heading && !line.startsWith(">") && !/^#{1,3}\s/.test(line))
+      points: lines.filter((line) => line !== heading && !line.startsWith(">") && !/^#{1,3}\s/.test(line) && !/^Image\s*:/i.test(line))
         .map((line) => clean(line.replace(/^[-*•]\s+/, ""))),
       notes: notes.map((line) => clean(line.replace(/^>\s*/, "").replace(/^(Speaker note|Speaker notes|تێبینی|ملاحظات المتحدث)\s*:\s*/i, ""))).join("\n"),
+      imagePrompt: imageLine?.replace(/^Image\s*:\s*/i, "").trim() ?? "",
     };
   });
 }
 
-// Preserve all generated content while keeping each designed slide readable.
+// Keep Kurdish and Arabic wrapping inside the fixed 1920×1080 canvas.
 export function layoutSeminarSlides(slides: SeminarSlide[]): SeminarSlide[] {
   return slides.flatMap((slide) => {
     const groups: string[][] = [[]];
+    const pointLimit = slide.imagePrompt ? 3 : 4;
+    const characterLimit = slide.imagePrompt ? 300 : 360;
     for (const point of slide.points) {
       const current = groups.at(-1);
       if (!current) continue;
-      if (current.length >= 5 || (current.join(" ").length + point.length > 600 && current.length > 0)) groups.push([point]);
+      if (current.length >= pointLimit || (current.join(" ").length + point.length > characterLimit && current.length > 0)) groups.push([point]);
       else current.push(point);
     }
-    return groups.map((points, index) => ({ ...slide, title: index ? `${slide.title} (${index + 1})` : slide.title, points }));
+    return groups.map((points, index) => ({
+      ...slide,
+      title: index ? `${slide.title} (${index + 1})` : slide.title,
+      points,
+      imagePrompt: index === 0 ? slide.imagePrompt : "",
+    }));
   });
 }
