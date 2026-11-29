@@ -30,7 +30,7 @@ function Index() {
 
       <section className="hero-glow px-4 pb-28 pt-16 text-center">
         <span className="inline-flex items-center gap-2 rounded-full border bg-secondary px-4 py-2 text-sm"><Sparkles className="size-4 text-cyan" />نوێترین تەکنەلۆجیای AI</span>
-        <h1 className="text-brand mt-8 text-5xl font-extrabold md:text-7xl">Sarakaw Dev</h1>
+        <h1 className="text-brand mt-8 text-5xl font-extrabold md:text-7xl">ئەدا سەرەکەو</h1>
         <p className="mt-6 text-2xl font-bold">ئەکادیمی نوێ بۆ قوتابی نوێ</p>
         <p className="mt-4 text-muted-foreground">ڕاپۆرتی زانکۆ و سیمیناری پیشەیی دروست بکە بە چەند چرکەیەک</p>
         <div className="mt-10 flex flex-wrap justify-center gap-4">

@@ -20,7 +20,7 @@ export function SiteHeader() {
           <div className="grid size-9 place-items-center rounded-lg bg-brand text-primary-foreground">
             <Sparkles className="size-5" />
           </div>
-          <span className="text-brand text-lg font-extrabold">Sarakaw Dev</span>
+          <span className="text-brand text-lg font-extrabold">ئەدا سەرەکەو</span>
         </Link>
 
         <nav className="flex items-center gap-3 text-sm">
