@@ -13,3 +13,4 @@
 - [ ] Verify real seminar generation, navigation, colors, fullscreen and PDF printing
 - [x] Add a mobile-friendly seminar player sidebar for slide navigation, timing and presenter notes
 - [x] Verify the seminar player at desktop and mobile sizes
+- [ ] Replace seminar downloading with an editable PowerPoint (.pptx) export and verify the downloaded file

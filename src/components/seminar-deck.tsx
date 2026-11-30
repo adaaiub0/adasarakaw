@@ -3,6 +3,8 @@ import { ArrowLeft, ArrowRight, Check, Clock3, Copy, Download, Grid2X2, ImagePlu
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
+import { deliverFile } from "@/lib/download-file";
+import { createSeminarPptx, seminarFileName } from "@/lib/seminar-pptx";
 import { DEFAULT_SLIDE_SECONDS, formatSlideTime, layoutSeminarSlides, normalizeSlideSeconds, parseSeminarSlides, type SeminarSlide } from "@/lib/seminar-slides";
 
 export const slideThemes = [
@@ -116,6 +118,8 @@ export function SeminarDeck({ text, theme, onThemeChange, language, university, 
   const [images, setImages] = useState<Record<number, string>>({});
   const [imageLoading, setImageLoading] = useState<Record<number, boolean>>({});
   const [imageProgress, setImageProgress] = useState({ done: 0, total: 0 });
+  const [pptxPreparing, setPptxPreparing] = useState(false);
+  const [pptxFile, setPptxFile] = useState<{ blob: Blob; name: string } | null>(null);
   const autoStarted = useRef(false);
   const startX = useRef(0);
   const current = Math.min(index, Math.max(0, slides.length - 1));
@@ -191,6 +195,10 @@ export function SeminarDeck({ text, theme, onThemeChange, language, university, 
   }, [autoImages, busy, generateOne, slides]);
 
   useEffect(() => {
+    setPptxFile(null);
+  }, [text, topic, theme, language, university, images, edits]);
+
+  useEffect(() => {
     if (opened.current) return;
     opened.current = true;
     originalTitle.current = document.title;
@@ -250,6 +258,20 @@ export function SeminarDeck({ text, theme, onThemeChange, language, university, 
     return () => window.removeEventListener("keydown", keydown);
   }, [mobileSidebar, presenting, slides.length]);
 
+  const imagesBusy = imageProgress.done < imageProgress.total || Object.values(imageLoading).some(Boolean);
+  const preparePowerPoint = async () => {
+    setPptxPreparing(true);
+    try {
+      const blob = await createSeminarPptx({ topic, slides, theme, language, university, notes: edits, images });
+      setPptxFile({ blob, name: seminarFileName(topic) });
+      toast.success("فایلی PowerPoint ئامادەیە، دوگمەی داگرتن دابگرە.");
+    } catch {
+      toast.error("فایلی PowerPoint دروست نەبوو، دووبارە هەوڵ بدەرەوە.");
+    } finally {
+      setPptxPreparing(false);
+    }
+  };
+
   if (!slide) return null;
   const renderSlide = (item: SeminarSlide, i: number, animated = false) => <ScaledSlide key={`${i}-${item.title}`} slide={item} index={i} total={slides.length} theme={theme} language={language} university={university} image={images[i]} imageLoading={imageLoading[i]} animated={animated} />;
 
@@ -270,6 +292,9 @@ export function SeminarDeck({ text, theme, onThemeChange, language, university, 
         <Button variant="outline" size="icon" title="هەموو سلایدەکان" aria-label="Slide overview" aria-pressed={grid} onClick={() => { setGrid(!grid); setMobileSidebar(false); }}><Grid2X2 /></Button>
         <Button variant="outline" size="icon" title="تێبینی" aria-label="Speaker notes" aria-pressed={notes} onClick={() => { if (notes) setNotes(false); else { setNotes(true); openSidebar(); } }}><NotebookPen /></Button>
         <Button variant="outline" disabled={busy} onClick={() => { setPrinting(true); toast.info('لە پەنجەرەی چاپ، "Save as PDF" هەڵبژێرە.'); }}><Download /> PDF</Button>
+        <Button variant={pptxFile ? "default" : "outline"} aria-label={pptxFile ? "Download PowerPoint" : "Prepare PowerPoint"} disabled={busy || imagesBusy || pptxPreparing} onClick={() => { if (pptxFile) void deliverFile(pptxFile.blob, pptxFile.name); else void preparePowerPoint(); }}>
+          {pptxPreparing ? <Loader2 className="animate-spin" /> : <Download />}{pptxPreparing ? "ئامادەکردن..." : pptxFile ? "داگرتنی PowerPoint" : "PowerPoint"}
+        </Button>
         <Button disabled={busy} onClick={async () => { setMobileSidebar(false); try { await document.documentElement.requestFullscreen(); } catch { /* Full viewport remains available when fullscreen is denied. */ } setPresenting(true); }}><Maximize /> پێشکەشکردن</Button>
       </div>
     </div>
