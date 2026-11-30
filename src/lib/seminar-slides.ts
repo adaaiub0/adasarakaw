@@ -5,6 +5,18 @@ export interface SeminarSlide {
   imagePrompt: string;
 }
 
+export const DEFAULT_SLIDE_SECONDS = 8;
+
+export function normalizeSlideSeconds(value: number | undefined) {
+  if (value === undefined || !Number.isFinite(value)) return DEFAULT_SLIDE_SECONDS;
+  return Math.min(120, Math.max(3, Math.round(value)));
+}
+
+export function formatSlideTime(value: number) {
+  const seconds = Math.max(0, Math.floor(Number.isFinite(value) ? value : 0));
+  return `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
 function clean(text: string) {
   return text.replace(/\*\*|__/g, "").replace(/^#+\s*/, "").trim();
 }

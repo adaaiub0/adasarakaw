@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { layoutSeminarSlides, parseSeminarSlides, type SeminarSlide } from "@/lib/seminar-slides";
+import { DEFAULT_SLIDE_SECONDS, formatSlideTime, layoutSeminarSlides, normalizeSlideSeconds, parseSeminarSlides, type SeminarSlide } from "@/lib/seminar-slides";
 
 const slide = (points: string[], imagePrompt = ""): SeminarSlide => ({ title: "Topic", points, notes: "Notes", imagePrompt });
 
@@ -33,5 +33,18 @@ describe("professional seminar slides", () => {
     const slides = layoutSeminarSlides([slide([longPoint, longPoint, longPoint, longPoint])]);
     expect(slides.length).toBeGreaterThan(1);
     expect(slides.flatMap((item) => item.points)).toHaveLength(4);
+  });
+});
+
+describe("seminar player timing", () => {
+  it("uses eight seconds by default and keeps custom timings between 3 and 120 seconds", () => {
+    expect(normalizeSlideSeconds(undefined)).toBe(DEFAULT_SLIDE_SECONDS);
+    expect(normalizeSlideSeconds(1)).toBe(3);
+    expect(normalizeSlideSeconds(180)).toBe(120);
+  });
+
+  it("formats elapsed and remaining presentation time as minutes and seconds", () => {
+    expect(formatSlideTime(65)).toBe("01:05");
+    expect(formatSlideTime(-2)).toBe("00:00");
   });
 });

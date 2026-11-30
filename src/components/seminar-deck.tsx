@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { ArrowLeft, ArrowRight, Check, Copy, Download, Grid2X2, ImagePlus, Loader2, Maximize, NotebookPen, Palette, Pause, Play, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Clock3, Copy, Download, Grid2X2, ImagePlus, List, Loader2, Maximize, NotebookPen, Palette, PanelRight, Pause, Play, TimerReset, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
-import { layoutSeminarSlides, parseSeminarSlides, type SeminarSlide } from "@/lib/seminar-slides";
+import { DEFAULT_SLIDE_SECONDS, formatSlideTime, layoutSeminarSlides, normalizeSlideSeconds, parseSeminarSlides, type SeminarSlide } from "@/lib/seminar-slides";
 
 export const slideThemes = [
   { id: "paper", label: "سپـی" },
@@ -107,6 +107,11 @@ export function SeminarDeck({ text, theme, onThemeChange, language, university, 
   const [presenting, setPresenting] = useState(false);
   const [printing, setPrinting] = useState(false);
   const [autoPlay, setAutoPlay] = useState(false);
+  const [desktopSidebar, setDesktopSidebar] = useState(true);
+  const [mobileSidebar, setMobileSidebar] = useState(false);
+  const [durations, setDurations] = useState<Record<number, number>>({});
+  const [elapsedSeconds, setElapsedSeconds] = useState(0);
+  const [slideSeconds, setSlideSeconds] = useState(0);
   const [edits, setEdits] = useState<Record<number, string>>({});
   const [images, setImages] = useState<Record<number, string>>({});
   const [imageLoading, setImageLoading] = useState<Record<number, boolean>>({});
@@ -117,6 +122,21 @@ export function SeminarDeck({ text, theme, onThemeChange, language, university, 
   const slide = slides[current];
   const originalTitle = useRef("");
   const opened = useRef(false);
+  const duration = normalizeSlideSeconds(durations[current]);
+  const totalDuration = slides.reduce((total, _, i) => total + normalizeSlideSeconds(durations[i]), 0);
+
+  const togglePlayback = useCallback(() => {
+    if (!autoPlay) {
+      if (current === slides.length - 1) setIndex(0);
+      setSlideSeconds(0);
+    }
+    setAutoPlay((value) => !value);
+  }, [autoPlay, current, slides.length]);
+
+  const openSidebar = useCallback(() => {
+    setDesktopSidebar(true);
+    setMobileSidebar(true);
+  }, []);
 
   const generateOne = useCallback(async (i: number, item: SeminarSlide, quiet = false) => {
     setImageLoading((value) => ({ ...value, [i]: true }));
@@ -141,6 +161,10 @@ export function SeminarDeck({ text, theme, onThemeChange, language, university, 
       setImageProgress({ done: 0, total: 0 });
       setIndex(0);
       setAutoPlay(false);
+      setDurations({});
+      setElapsedSeconds(0);
+      setSlideSeconds(0);
+      setMobileSidebar(false);
       return;
     }
     if (!autoImages || autoStarted.current || slides.length === 0) return;
@@ -194,15 +218,29 @@ export function SeminarDeck({ text, theme, onThemeChange, language, university, 
     return () => clearTimeout(timer);
   }, [printing]);
   useEffect(() => {
+    setSlideSeconds(0);
+  }, [current]);
+  useEffect(() => {
     if (!autoPlay) return;
+    const interval = window.setInterval(() => {
+      setElapsedSeconds((value) => value + 1);
+      setSlideSeconds((value) => Math.min(duration, value + 1));
+    }, 1000);
     const timer = window.setTimeout(() => {
       if (current >= slides.length - 1) setAutoPlay(false);
       else setIndex(current + 1);
-    }, 7200);
-    return () => window.clearTimeout(timer);
-  }, [autoPlay, current, slides.length]);
+    }, duration * 1000);
+    return () => { window.clearInterval(interval); window.clearTimeout(timer); };
+  }, [autoPlay, current, duration, slides.length]);
+  useEffect(() => {
+    if (!mobileSidebar) return;
+    const previous = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => { document.body.style.overflow = previous; };
+  }, [mobileSidebar]);
   useEffect(() => {
     const keydown = (event: KeyboardEvent) => {
+      if (event.key === "Escape" && mobileSidebar) { setMobileSidebar(false); return; }
       if (!presenting || event.target instanceof HTMLTextAreaElement || event.target instanceof HTMLInputElement) return;
       if (["ArrowRight", " "].includes(event.key)) { event.preventDefault(); setIndex((v) => Math.min(v + 1, slides.length - 1)); }
       if (event.key === "ArrowLeft") { event.preventDefault(); setIndex((v) => Math.max(v - 1, 0)); }
@@ -210,22 +248,29 @@ export function SeminarDeck({ text, theme, onThemeChange, language, university, 
     };
     window.addEventListener("keydown", keydown);
     return () => window.removeEventListener("keydown", keydown);
-  }, [presenting, slides.length]);
+  }, [mobileSidebar, presenting, slides.length]);
 
   if (!slide) return null;
   const renderSlide = (item: SeminarSlide, i: number, animated = false) => <ScaledSlide key={`${i}-${item.title}`} slide={item} index={i} total={slides.length} theme={theme} language={language} university={university} image={images[i]} imageLoading={imageLoading[i]} animated={animated} />;
+
+  const navigation = <div className="deck-navigation" dir="ltr">
+    <Button variant="secondary" size="icon" disabled={current === 0} title="پێشوو" aria-label="Previous slide" onClick={() => setIndex(current - 1)}><ArrowLeft /></Button>
+    <span className="min-w-16 text-center text-sm tabular-nums">{current + 1} / {slides.length}</span>
+    <Button variant="secondary" size="icon" disabled={current === slides.length - 1} title="دواتر" aria-label="Next slide" onClick={() => setIndex(current + 1)}><ArrowRight /></Button>
+  </div>;
 
   return <section aria-label="seminar-result" className="mt-8 space-y-5">
     <div className="flex flex-wrap items-center justify-between gap-3">
       <h2 className="text-xl font-bold">سلایدەکان <span className="text-sm font-normal text-muted-foreground">{slides.length}</span></h2>
       <div className="flex flex-wrap gap-2">
+        <Button variant="outline" size="icon" title="لیست و کات و تێبینی" aria-label="Toggle slide sidebar" aria-expanded={desktopSidebar || mobileSidebar} onClick={() => { if (window.matchMedia("(max-width: 1023px)").matches) setMobileSidebar((value) => !value); else setDesktopSidebar((value) => !value); }}><PanelRight /></Button>
         <Button variant="outline" size="icon" title="کۆپی دەق" aria-label="Copy text" disabled={busy} onClick={async () => { try { await navigator.clipboard.writeText(text); toast.success("کۆپی کرا"); } catch { toast.error("کۆپی نەکرا"); } }}><Copy /></Button>
         <Button variant="outline" size="icon" title="وێنەی ئەم سلایدە" aria-label="Generate slide image" disabled={busy || imageLoading[current]} onClick={() => void generateOne(current, slide)}>{imageLoading[current] ? <Loader2 className="animate-spin" /> : <ImagePlus />}</Button>
-        <Button variant="outline" size="icon" title={autoPlay ? "وەستاندنی پێشکەشکردنی خۆکار" : "پێشکەشکردنی خۆکار"} aria-label={autoPlay ? "Pause autoplay" : "Play autoplay"} aria-pressed={autoPlay} disabled={busy} onClick={() => { if (!autoPlay && current === slides.length - 1) setIndex(0); setAutoPlay(!autoPlay); }}>{autoPlay ? <Pause /> : <Play />}</Button>
-        <Button variant="outline" size="icon" title="هەموو سلایدەکان" aria-label="Slide overview" aria-pressed={grid} onClick={() => setGrid(!grid)}><Grid2X2 /></Button>
-        <Button variant="outline" size="icon" title="تێبینی" aria-label="Speaker notes" aria-pressed={notes} onClick={() => setNotes(!notes)}><NotebookPen /></Button>
+        <Button variant="outline" size="icon" title={autoPlay ? "وەستاندنی پێشکەشکردنی خۆکار" : "پێشکەشکردنی خۆکار"} aria-label={autoPlay ? "Pause autoplay" : "Play autoplay"} aria-pressed={autoPlay} disabled={busy} onClick={togglePlayback}>{autoPlay ? <Pause /> : <Play />}</Button>
+        <Button variant="outline" size="icon" title="هەموو سلایدەکان" aria-label="Slide overview" aria-pressed={grid} onClick={() => { setGrid(!grid); setMobileSidebar(false); }}><Grid2X2 /></Button>
+        <Button variant="outline" size="icon" title="تێبینی" aria-label="Speaker notes" aria-pressed={notes} onClick={() => { if (notes) setNotes(false); else { setNotes(true); openSidebar(); } }}><NotebookPen /></Button>
         <Button variant="outline" disabled={busy} onClick={() => { setPrinting(true); toast.info('لە پەنجەرەی چاپ، "Save as PDF" هەڵبژێرە.'); }}><Download /> PDF</Button>
-        <Button disabled={busy} onClick={async () => { try { await document.documentElement.requestFullscreen(); } catch { /* Full viewport remains available when fullscreen is denied. */ } setPresenting(true); }}><Maximize /> پێشکەشکردن</Button>
+        <Button disabled={busy} onClick={async () => { setMobileSidebar(false); try { await document.documentElement.requestFullscreen(); } catch { /* Full viewport remains available when fullscreen is denied. */ } setPresenting(true); }}><Maximize /> پێشکەشکردن</Button>
       </div>
     </div>
     <BackgroundPicker theme={theme} onChange={onThemeChange} />
@@ -233,16 +278,32 @@ export function SeminarDeck({ text, theme, onThemeChange, language, university, 
       <div className="mb-2 flex justify-between gap-4"><span>{imageProgress.done < imageProgress.total ? "وێنە بەصرییەکان دروستدەکرێن..." : "وێنە بەصرییەکان ئامادەن"}</span><span>{imageProgress.done} / {imageProgress.total}</span></div>
       <div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full bg-brand transition-all duration-500" style={{ width: `${(imageProgress.done / imageProgress.total) * 100}%` }} /></div>
     </div>}
-    <div className={presenting ? "deck-presenter" : "deck-editor"} onTouchStart={(e) => { startX.current = e.touches[0]?.clientX ?? 0; }} onTouchEnd={(e) => { const delta = (e.changedTouches[0]?.clientX ?? startX.current) - startX.current; if (Math.abs(delta) > 50) setIndex(Math.max(0, Math.min(slides.length - 1, current + (delta < 0 ? 1 : -1)))); }}>
-      {presenting && <Button className="deck-exit" variant="secondary" size="icon" aria-label="Exit presentation" title="دەرچوون" onClick={() => { setPresenting(false); setAutoPlay(false); if (document.fullscreenElement) void document.exitFullscreen(); }}><X /></Button>}
-      {grid && !presenting ? <div className="grid gap-4 sm:grid-cols-2">{slides.map((item, i) => <Button key={`${i}-${item.title}`} variant="ghost" className="deck-thumbnail h-auto flex-col p-0" aria-label={`Open slide ${i + 1}`} onClick={() => { setIndex(i); setGrid(false); }}>{renderSlide(item, i)}<span className="w-full truncate py-2 text-start">{i + 1}. {item.title}</span></Button>)}</div> : renderSlide(slide, current, true)}
-      {(!grid || presenting) && <div className="deck-navigation" dir="ltr">
-        <Button variant="secondary" size="icon" disabled={current === 0} title="پێشوو" aria-label="Previous slide" onClick={() => setIndex(current - 1)}><ArrowLeft /></Button>
-        <span className="min-w-16 text-center text-sm tabular-nums">{current + 1} / {slides.length}</span>
-        <Button variant="secondary" size="icon" disabled={current === slides.length - 1} title="دواتر" aria-label="Next slide" onClick={() => setIndex(current + 1)}><ArrowRight /></Button>
-      </div>}
-    </div>
-    {notes && !presenting && <label className="block text-sm font-medium">تێبینی پێشکەشکار<textarea dir={language === "en" ? "ltr" : "rtl"} aria-label="Presenter notes" rows={3} className="mt-2 w-full rounded-md border bg-background p-3 font-normal leading-7" value={edits[current] ?? slide.notes} onChange={(event) => setEdits({ ...edits, [current]: event.target.value })} /></label>}
+    {presenting ? <div className="deck-presenter" onTouchStart={(event) => { startX.current = event.touches[0]?.clientX ?? 0; }} onTouchEnd={(event) => { const delta = (event.changedTouches[0]?.clientX ?? startX.current) - startX.current; if (Math.abs(delta) > 50) setIndex(Math.max(0, Math.min(slides.length - 1, current + (delta < 0 ? 1 : -1)))); }}>
+      <Button className="deck-exit" variant="secondary" size="icon" aria-label="Exit presentation" title="دەرچوون" onClick={() => { setPresenting(false); setAutoPlay(false); if (document.fullscreenElement) void document.exitFullscreen(); }}><X /></Button>
+      {renderSlide(slide, current, true)}
+      {navigation}
+    </div> : <div className={`deck-workspace ${desktopSidebar ? "" : "sidebar-closed"}`}>
+      <div className="deck-stage" onTouchStart={(event) => { startX.current = event.touches[0]?.clientX ?? 0; }} onTouchEnd={(event) => { const delta = (event.changedTouches[0]?.clientX ?? startX.current) - startX.current; if (Math.abs(delta) > 50) setIndex(Math.max(0, Math.min(slides.length - 1, current + (delta < 0 ? 1 : -1)))); }}>
+        {grid ? <div className="grid gap-4 sm:grid-cols-2">{slides.map((item, i) => <Button key={`${i}-${item.title}`} variant="ghost" className="deck-thumbnail h-auto flex-col p-0" aria-label={`Open slide ${i + 1}`} onClick={() => { setIndex(i); setGrid(false); }}>{renderSlide(item, i)}<span className="w-full truncate py-2 text-start">{i + 1}. {item.title}</span></Button>)}</div> : renderSlide(slide, current, true)}
+        {!grid && navigation}
+      </div>
+      {mobileSidebar && <button type="button" className="deck-sidebar-backdrop" aria-label="Close slide sidebar" onClick={() => setMobileSidebar(false)} />}
+      <aside aria-label="Slide list, timing and notes" className={`deck-sidebar ${desktopSidebar ? "desktop-open" : ""} ${mobileSidebar ? "mobile-open" : ""}`}>
+        <div className="deck-sidebar-header"><h3><List className="size-4" /> لیستی سلایدەکان <span className="font-normal text-muted-foreground">{slides.length}</span></h3><Button className="deck-sidebar-close" variant="ghost" size="icon" aria-label="Close slide sidebar" onClick={() => setMobileSidebar(false)}><X /></Button></div>
+        <div className="deck-slide-list">{slides.map((item, i) => <button type="button" key={`${i}-${item.title}`} className="deck-slide-list-item" aria-label={`Open slide ${i + 1}: ${item.title}`} aria-current={current === i ? "true" : undefined} onClick={() => { setIndex(i); setMobileSidebar(false); setGrid(false); }}>
+          <span className="deck-list-preview" aria-hidden="true">{renderSlide(item, i)}</span>
+          <span className="deck-list-title"><span className="deck-list-number">{String(i + 1).padStart(2, "0")}</span><span>{item.title}</span></span>
+        </button>)}</div>
+        <section className="deck-sidebar-section" aria-label="Slide timing">
+          <h3 className="deck-sidebar-section-title"><Clock3 className="size-4" /> کاتی پێشکەشکردن</h3>
+          <div className="deck-time-values"><div className="deck-time-value"><strong>{formatSlideTime(elapsedSeconds)}</strong><span>کاتی بەڕێوەچوون</span></div><div className="deck-time-value"><strong>{formatSlideTime(totalDuration)}</strong><span>کاتی گشتی</span></div></div>
+          <label className="deck-duration-label">ماوەی ئەم سلایدە بە چرکە<input className="deck-duration-input" aria-label="Slide duration in seconds" type="number" min={3} max={120} value={durations[current] ?? DEFAULT_SLIDE_SECONDS} onChange={(event) => setDurations((value) => ({ ...value, [current]: Number(event.target.value) }))} onBlur={() => setDurations((value) => ({ ...value, [current]: normalizeSlideSeconds(value[current]) }))} /></label>
+          <div className="deck-slide-timing"><div className="deck-slide-timing-labels"><span>{formatSlideTime(slideSeconds)} بەڕێوەچوو</span><span>{formatSlideTime(Math.max(0, duration - slideSeconds))} ماوە</span></div><div className="deck-timing-track"><div style={{ width: `${Math.min(100, (slideSeconds / duration) * 100)}%` }} /></div></div>
+          <div className="deck-timing-actions"><Button variant={autoPlay ? "secondary" : "default"} disabled={busy} onClick={togglePlayback}>{autoPlay ? <Pause /> : <Play />}{autoPlay ? "وەستاندن" : "دەستپێکردن"}</Button><Button variant="outline" size="icon" title="کاتەکە لە سفرەوە دەستپێبکەرەوە" aria-label="Reset presentation timer" onClick={() => { setAutoPlay(false); setElapsedSeconds(0); setSlideSeconds(0); }}><TimerReset /></Button></div>
+        </section>
+        {notes && <section className="deck-sidebar-section" aria-label="Presenter notes section"><h3 className="deck-sidebar-section-title"><NotebookPen className="size-4" /> تێبینی پێشکەشکار</h3><label className="deck-sidebar-notes"><span className="sr-only">تێبینی پێشکەشکار</span><textarea dir={language === "en" ? "ltr" : "rtl"} aria-label="Presenter notes" value={edits[current] ?? slide.notes} onChange={(event) => setEdits({ ...edits, [current]: event.target.value })} /></label></section>}
+      </aside>
+    </div>}
     {printing && <div className="deck-print">{slides.map((item, i) => <div className={`deck-print-page deck-theme-${theme}`} key={`${i}-${item.title}`}><ScaledSlide slide={item} index={i} total={slides.length} theme={theme} language={language} university={university} image={images[i]} /></div>)}</div>}
   </section>;
 }

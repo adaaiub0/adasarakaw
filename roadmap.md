@@ -11,3 +11,5 @@
 - [ ] Fix Kurdish seminar slide overlap and improve PowerPoint-style wording
 - [ ] Add animated 3D slide entrances and AI-generated example illustrations
 - [ ] Verify real seminar generation, navigation, colors, fullscreen and PDF printing
+- [x] Add a mobile-friendly seminar player sidebar for slide navigation, timing and presenter notes
+- [x] Verify the seminar player at desktop and mobile sizes
