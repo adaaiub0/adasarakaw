@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DEFAULT_SLIDE_SECONDS, formatSlideTime, layoutSeminarSlides, normalizeSlideSeconds, parseSeminarSlides, type SeminarSlide } from "@/lib/seminar-slides";
+import { DEFAULT_SLIDE_SECONDS, formatSlideTime, layoutSeminarSlides, normalizeSlideSeconds, parseSeminarSlides, seminarImageTargets, type SeminarSlide } from "@/lib/seminar-slides";
 
 const slide = (points: string[], imagePrompt = ""): SeminarSlide => ({ title: "Topic", points, notes: "Notes", imagePrompt });
 
@@ -25,7 +25,7 @@ describe("professional seminar slides", () => {
     expect(slides).toHaveLength(2);
     expect(slides[0]?.points).toHaveLength(3);
     expect(slides[0]?.imagePrompt).toBe("A classroom example");
-    expect(slides[1]?.imagePrompt).toBe("");
+    expect(slides[1]?.imagePrompt).toBe("A classroom example");
   });
 
   it("splits long Kurdish bullets before they can overflow the slide", () => {
@@ -46,5 +46,14 @@ describe("seminar player timing", () => {
   it("formats elapsed and remaining presentation time as minutes and seconds", () => {
     expect(formatSlideTime(65)).toBe("01:05");
     expect(formatSlideTime(-2)).toBe("00:00");
+  });
+});
+
+describe("photos on every seminar slide", () => {
+  it("queues all 11 slides including the first, last and slides without image prompts", () => {
+    const slides = Array.from({ length: 11 }, () => slide(["Example" ]));
+    const targets = seminarImageTargets(slides);
+    expect(targets.map((target) => target.i)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(targets.map((target) => target.item)).toEqual(slides);
   });
 });

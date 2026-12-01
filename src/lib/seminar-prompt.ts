@@ -38,5 +38,5 @@ Image: <one specific English prompt for a realistic editorial photo illustrating
 > Speaker note: <presenter context>
 
 Separate slides with a line containing only ---.
-For the final questions slide, omit the Image line. Output only the slides.`;
+Include an Image line on EVERY slide, including the title and final questions slides. Each photo must relate to the topic and that slide's content. Output only the slides.`;
 }

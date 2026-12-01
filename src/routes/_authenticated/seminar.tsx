@@ -187,7 +187,7 @@ function SeminarForm() {
         <BackgroundPicker theme={theme} onChange={setTheme} />
         <label className="flex cursor-pointer items-start gap-3 rounded-lg border bg-background p-4 text-sm">
           <input type="checkbox" checked={autoImages} onChange={(event) => setAutoImages(event.target.checked)} className="mt-1 size-4 accent-primary" />
-          <span><span className="block font-semibold">وێنەی AI بۆ نموونەکان</span><span className="mt-1 block text-xs leading-5 text-muted-foreground">بۆ هەر سلایدێکی نموونە، وێنەیەکی گونجاو بە زیرەکی دەستکرد دروست دەکرێت.</span></span>
+          <span><span className="block font-semibold">وێنەی AI بۆ هەموو سلایدەکان</span><span className="mt-1 block text-xs leading-5 text-muted-foreground">بۆ هەموو سلایدەکان، لە یەکەمەوە تا کۆتایی، وێنەیەکی گونجاو دروست دەکرێت.</span></span>
         </label>
         <Button disabled={busy} className="w-full bg-brand">
           {busy ? <Loader2 className="size-4 animate-spin" /> : <Sparkles className="size-4" />}

@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { deliverFile } from "@/lib/download-file";
 import { createSeminarPptx, seminarFileName } from "@/lib/seminar-pptx";
-import { DEFAULT_SLIDE_SECONDS, formatSlideTime, layoutSeminarSlides, normalizeSlideSeconds, parseSeminarSlides, type SeminarSlide } from "@/lib/seminar-slides";
+import { DEFAULT_SLIDE_SECONDS, formatSlideTime, layoutSeminarSlides, normalizeSlideSeconds, parseSeminarSlides, seminarImageTargets, type SeminarSlide } from "@/lib/seminar-slides";
 
 export const slideThemes = [
   { id: "paper", label: "سپـی" },
@@ -173,7 +173,7 @@ export function SeminarDeck({ text, theme, onThemeChange, language, university, 
     }
     if (!autoImages || autoStarted.current || slides.length === 0) return;
     autoStarted.current = true;
-    const targets = slides.map((item, i) => ({ item, i })).filter(({ item, i }) => item.imagePrompt && i < slides.length - 1);
+    const targets = seminarImageTargets(slides);
     if (targets.length === 0) return;
     let cursor = 0;
     let failures = 0;

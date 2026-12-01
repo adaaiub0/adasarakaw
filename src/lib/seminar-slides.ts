@@ -53,7 +53,11 @@ export function layoutSeminarSlides(slides: SeminarSlide[]): SeminarSlide[] {
       ...slide,
       title: index ? `${slide.title} (${index + 1})` : slide.title,
       points,
-      imagePrompt: index === 0 ? slide.imagePrompt : "",
+      imagePrompt: slide.imagePrompt,
     }));
   });
+}
+
+export function seminarImageTargets(slides: SeminarSlide[]) {
+  return slides.map((item, i) => ({ item, i }));
 }

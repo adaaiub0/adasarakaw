@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import JSZip from "jszip";
 import { createSeminarPptx, seminarFileName } from "@/lib/seminar-pptx";
 
 const slides = [
@@ -22,6 +23,17 @@ describe("seminar PowerPoint export", () => {
     expect(blob.type).toBe("application/vnd.openxmlformats-officedocument.presentationml.presentation");
     expect(bytes.length).toBeGreaterThan(1000);
     expect([bytes[0], bytes[1], bytes[2], bytes[3]]).toEqual([0x50, 0x4b, 0x03, 0x04]);
+    const zip = await JSZip.loadAsync(bytes);
+    const types = await zip.file("[Content_Types].xml")?.async("string");
+    if (!types) throw new Error("Missing PowerPoint content types");
+    for (const match of types.matchAll(/<Override PartName="\/([^"]+)"/g)) {
+      expect(zip.file(match[1] ?? "")).not.toBeNull();
+    }
+    const presentation = await zip.file("ppt/presentation.xml")?.async("string");
+    if (!presentation) throw new Error("Missing PowerPoint presentation");
+    expect(presentation.indexOf("<p:notesMasterIdLst>")).toBeLessThan(presentation.indexOf("<p:sldIdLst>"));
+    expect(await zip.file("ppt/slides/slide1.xml")?.async("string")).toContain("زانستی داتا");
+    expect(await zip.file("ppt/notesSlides/notesSlide1.xml")?.async("string")).toContain("پێشەکی");
   });
 
   it("uses a safe PowerPoint filename and keeps Kurdish names", () => {

@@ -1,0 +1,60 @@
+--- a/dist/pptxgen.es.js
++++ b/dist/pptxgen.es.js
+@@ -6348,7 +6348,7 @@
+     strXml += '<Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>';
+     strXml += '<Override PartName="/ppt/notesMasters/notesMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.notesMaster+xml"/>';
+     slides.forEach((slide, idx) => {
+-        strXml += `<Override PartName="/ppt/slideMasters/slideMaster${idx + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/>`;
++        if (idx === 0) strXml += '<Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/>';
+         strXml += `<Override PartName="/ppt/slides/slide${idx + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`;
+         // Add charts if any
+         slide._relsChart.forEach(rel => {
+@@ -6694,16 +6694,12 @@
+         `xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" ${pres.rtlMode ? 'rtl="1"' : ''} saveSubsetFonts="1" autoCompressPictures="0">`;
+     // STEP 1: Add slide master (SPEC: tag 1 under <presentation>)
+     strXml += '<p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst>';
++    // Notes master precedes slides in the Open XML schema; preserve it for iOS previews.
++    strXml += `<p:notesMasterIdLst><p:notesMasterId r:id="rId${pres.slides.length + 2}"/></p:notesMasterIdLst>`;
+     // STEP 2: Add all Slides (SPEC: tag 3 under <presentation>)
+     strXml += '<p:sldIdLst>';
+     pres.slides.forEach(slide => (strXml += `<p:sldId id="${slide._slideId}" r:id="rId${slide._rId}"/>`));
+     strXml += '</p:sldIdLst>';
+-    // STEP 3: Add Notes Master (SPEC: tag 2 under <presentation>)
+-    // (NOTE: length+2 is from `presentation.xml.rels` func (since we have to match this rId, we just use same logic))
+-    // IMPORTANT: In this order (matches PPT2019) PPT will give corruption message on open!
+-    // IMPORTANT: Placing this before `<p:sldIdLst>` causes warning in modern powerpoint!
+-    // IMPORTANT: Presentations open without warning Without this line, however, the pres isnt preview in Finder anymore or viewable in iOS!
+-    strXml += `<p:notesMasterIdLst><p:notesMasterId r:id="rId${pres.slides.length + 2}"/></p:notesMasterIdLst>`;
+     // STEP 4: Add sizes
+     strXml += `<p:sldSz cx="${pres.presLayout.width}" cy="${pres.presLayout.height}"/>`;
+     strXml += `<p:notesSz cx="${pres.presLayout.height}" cy="${pres.presLayout.width}"/>`;
+--- a/dist/pptxgen.cjs.js
++++ b/dist/pptxgen.cjs.js
+@@ -6350,7 +6350,7 @@
+     strXml += '<Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>';
+     strXml += '<Override PartName="/ppt/notesMasters/notesMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.notesMaster+xml"/>';
+     slides.forEach((slide, idx) => {
+-        strXml += `<Override PartName="/ppt/slideMasters/slideMaster${idx + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/>`;
++        if (idx === 0) strXml += '<Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/>';
+         strXml += `<Override PartName="/ppt/slides/slide${idx + 1}.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>`;
+         // Add charts if any
+         slide._relsChart.forEach(rel => {
+@@ -6696,16 +6696,12 @@
+         `xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main" ${pres.rtlMode ? 'rtl="1"' : ''} saveSubsetFonts="1" autoCompressPictures="0">`;
+     // STEP 1: Add slide master (SPEC: tag 1 under <presentation>)
+     strXml += '<p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst>';
++    // Notes master precedes slides in the Open XML schema; preserve it for iOS previews.
++    strXml += `<p:notesMasterIdLst><p:notesMasterId r:id="rId${pres.slides.length + 2}"/></p:notesMasterIdLst>`;
+     // STEP 2: Add all Slides (SPEC: tag 3 under <presentation>)
+     strXml += '<p:sldIdLst>';
+     pres.slides.forEach(slide => (strXml += `<p:sldId id="${slide._slideId}" r:id="rId${slide._rId}"/>`));
+     strXml += '</p:sldIdLst>';
+-    // STEP 3: Add Notes Master (SPEC: tag 2 under <presentation>)
+-    // (NOTE: length+2 is from `presentation.xml.rels` func (since we have to match this rId, we just use same logic))
+-    // IMPORTANT: In this order (matches PPT2019) PPT will give corruption message on open!
+-    // IMPORTANT: Placing this before `<p:sldIdLst>` causes warning in modern powerpoint!
+-    // IMPORTANT: Presentations open without warning Without this line, however, the pres isnt preview in Finder anymore or viewable in iOS!
+-    strXml += `<p:notesMasterIdLst><p:notesMasterId r:id="rId${pres.slides.length + 2}"/></p:notesMasterIdLst>`;
+     // STEP 4: Add sizes
+     strXml += `<p:sldSz cx="${pres.presLayout.width}" cy="${pres.presLayout.height}"/>`;
+     strXml += `<p:notesSz cx="${pres.presLayout.height}" cy="${pres.presLayout.width}"/>`;
