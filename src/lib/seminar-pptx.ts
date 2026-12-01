@@ -61,8 +61,8 @@ export async function createSeminarPptx({ topic, slides, theme, language, univer
   presentation.company = "Sarakaw Dev";
   presentation.subject = topic || "Seminar";
   presentation.title = topic || slides[0]?.title || "Seminar";
-  presentation.lang = language === "en" ? "en-US" : language === "ar" ? "ar-IQ" : "ku-Arab-IQ";
-  presentation.theme = { headFontFace: FONT, bodyFontFace: FONT, lang: presentation.lang };
+  const textLanguage = language === "en" ? "en-US" : language === "ar" ? "ar-IQ" : "ku-Arab-IQ";
+  presentation.theme = { headFontFace: FONT, bodyFontFace: FONT };
   presentation.defineLayout({ name: "SEMINAR_WIDE", width: SLIDE_W, height: SLIDE_H });
   presentation.layout = "SEMINAR_WIDE";
 
@@ -85,11 +85,11 @@ export async function createSeminarPptx({ topic, slides, theme, language, univer
     slide.background = { color: palette.bg };
     slide.addNotes(notes[index] ?? item.notes ?? "");
 
-    slide.addShape(presentation.shapes.OVAL, {
+    slide.addShape(presentation.ShapeType.ellipse, {
       x: -1.1, y: 5.25, w: 4.1, h: 4.1,
       fill: { color: palette.accent, transparency: 88 }, line: { color: palette.accent, transparency: 100 },
     });
-    slide.addShape(presentation.shapes.OVAL, {
+    slide.addShape(presentation.ShapeType.ellipse, {
       x: 11.45, y: -1.3, w: 3.4, h: 3.4,
       fill: { color: palette.accent, transparency: 91 }, line: { color: palette.accent, transparency: 100 },
     });
@@ -116,12 +116,12 @@ export async function createSeminarPptx({ topic, slides, theme, language, univer
     slide.addText(item.title, {
       x: copyX, y: bookend && !hasPhoto ? 1.35 : 1.2, w: copyW, h: bookend && !hasPhoto ? 1.45 : 1.05,
       margin: 0, fontFace: FONT, fontSize: titleSize, bold: true, color: palette.ink,
-      align, rtlMode: rtl, valign: "mid", fit: "shrink", breakLine: false,
+      align, rtlMode: rtl, lang: textLanguage, valign: "middle", fit: "shrink", breakLine: false,
     });
 
     if (photo) {
       slide.addImage({ data: photo, x: photoX, y: 1.08, w: 4.43, h: 5.35, altText: item.imagePrompt || item.title });
-      slide.addShape(presentation.shapes.RECTANGLE, {
+      slide.addShape(presentation.ShapeType.rect, {
         x: photoX, y: 5.83, w: 4.43, h: 0.6,
         fill: { color: palette.bg, transparency: 12 }, line: { color: palette.bg, transparency: 100 },
       });
@@ -147,27 +147,27 @@ export async function createSeminarPptx({ topic, slides, theme, language, univer
       const numberX = rtl ? copyX + copyW - accentW - numberW - 0.14 : copyX + 0.19;
       const textX = rtl ? copyX + 0.22 : copyX + accentW + numberW + 0.24;
       const textW = copyW - numberW - 0.65;
-      slide.addShape(presentation.shapes.ROUNDED_RECTANGLE, {
+      slide.addShape(presentation.ShapeType.roundRect, {
         x: copyX, y, w: copyW, h: rowHeight, rectRadius: 0.07,
         fill: { color: palette.panel }, line: { color: palette.panel },
       });
-      slide.addShape(presentation.shapes.RECTANGLE, {
+      slide.addShape(presentation.ShapeType.rect, {
         x: accentX, y, w: accentW, h: rowHeight,
         fill: { color: palette.accent }, line: { color: palette.accent, transparency: 100 },
       });
       slide.addText(String(pointIndex + 1).padStart(2, "0"), {
         x: numberX, y: y + 0.13, w: numberW, h: Math.max(0.25, rowHeight - 0.26), margin: 0,
         fontFace: FONT, fontSize: 13, bold: true, color: palette.accent,
-        align: "center", valign: "mid", fit: "shrink",
+        align: "center", valign: "middle", fit: "shrink",
       });
       slide.addText(point, {
         x: textX, y: y + 0.1, w: textW, h: Math.max(0.3, rowHeight - 0.2), margin: 0,
-        fontFace: FONT, fontSize: bodySize, color: palette.ink, align, rtlMode: rtl,
-        valign: "mid", fit: "shrink", breakLine: false,
+        fontFace: FONT, fontSize: bodySize, color: palette.ink, align, rtlMode: rtl, lang: textLanguage,
+        valign: "middle", fit: "shrink", breakLine: false,
       });
     });
 
-    slide.addShape(presentation.shapes.LINE, {
+    slide.addShape(presentation.ShapeType.line, {
       x: 0.65, y: 6.87, w: 12.03, h: 0,
       line: { color: palette.muted, width: 0.6, transparency: 45 },
     });
