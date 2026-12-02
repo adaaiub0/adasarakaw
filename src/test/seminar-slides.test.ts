@@ -20,19 +20,19 @@ describe("professional seminar slides", () => {
     expect(slides[1]?.notes).toBe("Notes");
   });
 
-  it("limits illustrated slides to three points to leave room for Kurdish wrapping and a photo", () => {
-    const slides = layoutSeminarSlides([slide(["یەک", "دوو", "سێ", "چوار"], "A classroom example")]);
+  it("limits illustrated slides to five points", () => {
+    const slides = layoutSeminarSlides([slide(["یەک", "دوو", "سێ", "چوار", "پێنج", "شەش"], "A classroom example")]);
     expect(slides).toHaveLength(2);
-    expect(slides[0]?.points).toHaveLength(3);
+    expect(slides[0]?.points).toHaveLength(5);
     expect(slides[0]?.imagePrompt).toBe("A classroom example");
     expect(slides[1]?.imagePrompt).toBe("A classroom example");
   });
 
   it("splits long Kurdish bullets before they can overflow the slide", () => {
     const longPoint = "ئەم نموونەیە ڕووناکییەکی ورد دەدات دەربارەی بەکارهێنانی زیرەکی دەستکرد لە پڕۆژەی زانکۆیی و ژیانی ڕۆژانەدا";
-    const slides = layoutSeminarSlides([slide([longPoint, longPoint, longPoint, longPoint])]);
+    const slides = layoutSeminarSlides([slide([longPoint, longPoint, longPoint, longPoint, longPoint, longPoint], "x")]);
     expect(slides.length).toBeGreaterThan(1);
-    expect(slides.flatMap((item) => item.points)).toHaveLength(4);
+    expect(slides.flatMap((item) => item.points)).toHaveLength(6);
   });
 });
 

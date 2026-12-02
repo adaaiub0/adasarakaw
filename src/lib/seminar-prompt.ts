@@ -11,7 +11,7 @@ export type SeminarInput = z.infer<typeof SeminarInput>;
 
 const LANG = { ku: "Kurdish Sorani", ar: "Arabic", en: "English" } as const;
 
-export const wordsPerSlide = 55;
+export const wordsPerSlide = 75;
 
 export function buildSeminarPrompt(d: SeminarInput) {
   return `Create a polished PowerPoint-style seminar in ${LANG[d.language]}.
@@ -21,7 +21,7 @@ ${d.notes ? `Extra instructions: ${d.notes}\n` : ""}
 Writing rules:
 - Sound like concise professional presentation slides, not an essay or report.
 - One clear idea per slide and a specific title of at most 7 words.
-- Use exactly 3 bullets on content slides. Each bullet is 6–12 words, with parallel wording.
+- Use exactly 5 bullets on content slides. Each bullet is 5–10 words, with parallel wording.
 - Include concrete, realistic examples on at least half of the content slides.
 - Give practical takeaways; avoid filler, repetition, invented statistics, citations, and long paragraphs.
 - Keep every bullet in ${LANG[d.language]}, including Kurdish Sorani when requested.
@@ -31,6 +31,8 @@ Writing rules:
 
 Format every slide exactly as:
 ## <slide number>. <short slide title>
+- <concise bullet>
+- <concise bullet>
 - <concise bullet>
 - <concise bullet>
 - <concise bullet>

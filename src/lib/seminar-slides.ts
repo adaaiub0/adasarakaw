@@ -41,8 +41,8 @@ export function parseSeminarSlides(text: string): SeminarSlide[] {
 export function layoutSeminarSlides(slides: SeminarSlide[]): SeminarSlide[] {
   return slides.flatMap((slide) => {
     const groups: string[][] = [[]];
-    const pointLimit = slide.imagePrompt ? 3 : 4;
-    const characterLimit = slide.imagePrompt ? 300 : 360;
+    const pointLimit = 5;
+    const characterLimit = slide.imagePrompt ? 520 : 620;
     for (const point of slide.points) {
       const current = groups.at(-1);
       if (!current) continue;

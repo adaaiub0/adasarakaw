@@ -24,7 +24,7 @@ export const Route = createFileRoute("/api/seminar-image")({
         const parsed = SeminarImageInput.safeParse(await request.json().catch(() => null));
         if (!parsed.success) return new Response("Invalid input", { status: 400 });
         const { topic, slideTitle, points, imagePrompt } = parsed.data;
-        const prompt = `Create a realistic, high-quality editorial photograph for a university presentation. Seminar topic: ${topic}. Slide: ${slideTitle}. Example: ${imagePrompt || points.join("; ")}. Wide cinematic composition, natural light, clear subject, culturally appropriate, no text, no letters, no logos, no watermark, no collage.`;
+        const prompt = `Create a realistic, high-quality editorial photograph for a university presentation. Seminar topic: ${topic}. Slide: ${slideTitle}. Example: ${imagePrompt || points.join("; ")}. Wide cinematic composition, natural light, clear subject, culturally appropriate, Absolutely no text anywhere in the image: no words, letters, numbers, captions, signs, labels, screens with writing, book titles, logos, watermarks or collage. Any boards, screens or papers must be blank.`;
 
         const { generateImage, GatewayError } = await import("@lovable.dev/ai-gateway");
         try {

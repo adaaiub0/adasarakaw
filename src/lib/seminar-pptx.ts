@@ -121,14 +121,6 @@ export async function createSeminarPptx({ topic, slides, theme, language, univer
 
     if (photo) {
       slide.addImage({ data: photo, x: photoX, y: 1.08, w: 4.43, h: 5.35, altText: item.imagePrompt || item.title });
-      slide.addShape(presentation.ShapeType.rect, {
-        x: photoX, y: 5.83, w: 4.43, h: 0.6,
-        fill: { color: palette.bg, transparency: 12 }, line: { color: palette.bg, transparency: 100 },
-      });
-      slide.addText(`نموونەی بەصری · ${String(index + 1).padStart(2, "0")}`, {
-        x: photoX + 0.22, y: 5.99, w: 3.99, h: 0.25, margin: 0, fontFace: FONT,
-        fontSize: 9, color: palette.ink, align, rtlMode: rtl,
-      });
     }
 
     const points = item.points.filter(Boolean);
@@ -137,7 +129,7 @@ export async function createSeminarPptx({ topic, slides, theme, language, univer
     const gap = 0.13;
     const rowHeight = points.length ? (pointsBottom - pointsY - gap * (points.length - 1)) / points.length : 0;
     const longest = Math.max(0, ...points.map((point) => point.length));
-    const bodySize = longest > 170 ? 14 : longest > 110 ? 16 : hasPhoto ? 17 : 19;
+    const bodySize = points.length >= 5 ? (longest > 110 ? 13 : 15) : longest > 170 ? 14 : longest > 110 ? 16 : hasPhoto ? 17 : 19;
 
     points.forEach((point, pointIndex) => {
       const y = pointsY + pointIndex * (rowHeight + gap);

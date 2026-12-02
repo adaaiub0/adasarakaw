@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
-import { ArrowLeft, ArrowRight, Check, Clock3, Copy, Download, Grid2X2, ImagePlus, List, Loader2, Maximize, NotebookPen, Palette, PanelRight, Pause, Play, TimerReset, X } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Clock3, Copy, Download, Grid2X2, ImagePlus, List, PencilLine, Loader2, Maximize, NotebookPen, Palette, PanelRight, Pause, Play, TimerReset, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
@@ -57,7 +57,7 @@ export function ScaledSlide({ slide, index, total, theme, language, university =
   const dense = slide.points.join(" ").length > 240;
   const longTitle = slide.title.length > 50;
   return <div ref={host} className={`deck-slide-host deck-theme-${theme}`}>
-    <article dir={language === "en" ? "ltr" : "rtl"} className={`slide-content ${bookend ? "slide-bookend" : ""} ${hasVisual ? "slide-has-photo" : ""} ${dense ? "slide-dense" : ""} ${longTitle ? "slide-long-title" : ""} ${animated ? "slide-animated" : ""}`} style={{ "--scale": scale } as CSSProperties}>
+    <article dir={language === "en" ? "ltr" : "rtl"} className={`slide-content ${bookend ? "slide-bookend" : ""} ${hasVisual ? "slide-has-photo" : ""} ${dense ? "slide-dense" : ""} ${longTitle ? "slide-long-title" : ""} ${slide.points.length >= 5 ? "slide-five" : ""} ${animated ? "slide-animated" : ""}`} style={{ "--scale": scale } as CSSProperties}>
       <div className="slide-ambient" aria-hidden="true" />
       <header className="slide-top"><span>{university || "Sarakaw Dev"}</span><span>SEMINAR / {String(index + 1).padStart(2, "0")}</span></header>
       <div className="slide-main">
@@ -69,7 +69,7 @@ export function ScaledSlide({ slide, index, total, theme, language, university =
         </div>
         {hasVisual && <figure className="slide-photo">
           {image ? <img src={image} alt={slide.imagePrompt || slide.title} /> : <div className="slide-photo-loading"><Loader2 className="size-10 animate-spin" /><span>وێنە دروستدەکرێت...</span></div>}
-          <figcaption>نموونەی بەصری · {String(index + 1).padStart(2, "0")}</figcaption>
+          <span className="slide-photo-shine" aria-hidden="true" />
         </figure>}
       </div>
       <footer className="slide-bottom"><span>{slide.title}</span><span>{index + 1} / {total}</span></footer>
@@ -102,7 +102,10 @@ interface SeminarDeckProps {
 }
 
 export function SeminarDeck({ text, theme, onThemeChange, language, university, busy, autoImages, topic }: SeminarDeckProps) {
-  const slides = useMemo(() => layoutSeminarSlides(parseSeminarSlides(text)), [text]);
+  const baseSlides = useMemo(() => layoutSeminarSlides(parseSeminarSlides(text)), [text]);
+  const [slideEdits, setSlideEdits] = useState<Record<number, { title?: string; points?: string[] }>>({});
+  const slides = useMemo(() => baseSlides.map((item, i) => ({ ...item, title: slideEdits[i]?.title ?? item.title, points: slideEdits[i]?.points ?? item.points })), [baseSlides, slideEdits]);
+  const [editing, setEditing] = useState(false);
   const [index, setIndex] = useState(0);
   const [grid, setGrid] = useState(false);
   const [notes, setNotes] = useState(true);
@@ -166,14 +169,15 @@ export function SeminarDeck({ text, theme, onThemeChange, language, university, 
       setIndex(0);
       setAutoPlay(false);
       setDurations({});
+      setSlideEdits({});
       setElapsedSeconds(0);
       setSlideSeconds(0);
       setMobileSidebar(false);
       return;
     }
-    if (!autoImages || autoStarted.current || slides.length === 0) return;
+    if (!autoImages || autoStarted.current || baseSlides.length === 0) return;
     autoStarted.current = true;
-    const targets = seminarImageTargets(slides);
+    const targets = seminarImageTargets(baseSlides);
     if (targets.length === 0) return;
     let cursor = 0;
     let failures = 0;
@@ -192,11 +196,11 @@ export function SeminarDeck({ text, theme, onThemeChange, language, university, 
       if (!cancelled && failures > 0) toast.error("هەندێک وێنە دروست نەبوون؛ دەتوانیت بە دوگمەی وێنە دووبارە هەوڵ بدەیتەوە.");
     });
     return () => { cancelled = true; };
-  }, [autoImages, busy, generateOne, slides]);
+  }, [autoImages, baseSlides, busy, generateOne]);
 
   useEffect(() => {
     setPptxFile(null);
-  }, [text, topic, theme, language, university, images, edits]);
+  }, [text, topic, theme, language, university, images, edits, slideEdits]);
 
   useEffect(() => {
     if (opened.current) return;
@@ -286,6 +290,7 @@ export function SeminarDeck({ text, theme, onThemeChange, language, university, 
       <h2 className="text-xl font-bold">سلایدەکان <span className="text-sm font-normal text-muted-foreground">{slides.length}</span></h2>
       <div className="flex flex-wrap gap-2">
         <Button variant="outline" size="icon" title="لیست و کات و تێبینی" aria-label="Toggle slide sidebar" aria-expanded={desktopSidebar || mobileSidebar} onClick={() => { if (window.matchMedia("(max-width: 1023px)").matches) setMobileSidebar((value) => !value); else setDesktopSidebar((value) => !value); }}><PanelRight /></Button>
+        <Button variant="outline" size="icon" title="دەستکاریکردنی دەقی سلاید" aria-label="Edit slide text" aria-pressed={editing} disabled={busy} onClick={() => { setEditing((value) => !value); openSidebar(); }}><PencilLine /></Button>
         <Button variant="outline" size="icon" title="کۆپی دەق" aria-label="Copy text" disabled={busy} onClick={async () => { try { await navigator.clipboard.writeText(text); toast.success("کۆپی کرا"); } catch { toast.error("کۆپی نەکرا"); } }}><Copy /></Button>
         <Button variant="outline" size="icon" title="وێنەی ئەم سلایدە" aria-label="Generate slide image" disabled={busy || imageLoading[current]} onClick={() => void generateOne(current, slide)}>{imageLoading[current] ? <Loader2 className="animate-spin" /> : <ImagePlus />}</Button>
         <Button variant="outline" size="icon" title={autoPlay ? "وەستاندنی پێشکەشکردنی خۆکار" : "پێشکەشکردنی خۆکار"} aria-label={autoPlay ? "Pause autoplay" : "Play autoplay"} aria-pressed={autoPlay} disabled={busy} onClick={togglePlayback}>{autoPlay ? <Pause /> : <Play />}</Button>
@@ -326,6 +331,12 @@ export function SeminarDeck({ text, theme, onThemeChange, language, university, 
           <div className="deck-slide-timing"><div className="deck-slide-timing-labels"><span>{formatSlideTime(slideSeconds)} بەڕێوەچوو</span><span>{formatSlideTime(Math.max(0, duration - slideSeconds))} ماوە</span></div><div className="deck-timing-track"><div style={{ width: `${Math.min(100, (slideSeconds / duration) * 100)}%` }} /></div></div>
           <div className="deck-timing-actions"><Button variant={autoPlay ? "secondary" : "default"} disabled={busy} onClick={togglePlayback}>{autoPlay ? <Pause /> : <Play />}{autoPlay ? "وەستاندن" : "دەستپێکردن"}</Button><Button variant="outline" size="icon" title="کاتەکە لە سفرەوە دەستپێبکەرەوە" aria-label="Reset presentation timer" onClick={() => { setAutoPlay(false); setElapsedSeconds(0); setSlideSeconds(0); }}><TimerReset /></Button></div>
         </section>
+        {editing && <section className="deck-sidebar-section" aria-label="Edit slide text"><h3 className="deck-sidebar-section-title"><PencilLine className="size-4" /> دەستکاریکردنی سلاید {current + 1}</h3>
+          <div className="space-y-2" dir={language === "en" ? "ltr" : "rtl"}>
+            <label className="block text-xs text-muted-foreground">ناونیشان<input aria-label="Slide title" className="deck-duration-input mt-1 w-full" value={slide.title} onChange={(event) => setSlideEdits((value) => ({ ...value, [current]: { ...value[current], title: event.target.value } }))} /></label>
+            {slide.points.map((point, p) => <label key={p} className="block text-xs text-muted-foreground">خاڵی {p + 1}<textarea aria-label={`Slide point ${p + 1}`} rows={2} className="deck-duration-input mt-1 w-full resize-y" value={point} onChange={(event) => setSlideEdits((value) => { const points = [...slide.points]; points[p] = event.target.value; return { ...value, [current]: { ...value[current], points } }; })} /></label>)}
+          </div>
+        </section>}
         {notes && <section className="deck-sidebar-section" aria-label="Presenter notes section"><h3 className="deck-sidebar-section-title"><NotebookPen className="size-4" /> تێبینی پێشکەشکار</h3><label className="deck-sidebar-notes"><span className="sr-only">تێبینی پێشکەشکار</span><textarea dir={language === "en" ? "ltr" : "rtl"} aria-label="Presenter notes" value={edits[current] ?? slide.notes} onChange={(event) => setEdits({ ...edits, [current]: event.target.value })} /></label></section>}
       </aside>
     </div>}
