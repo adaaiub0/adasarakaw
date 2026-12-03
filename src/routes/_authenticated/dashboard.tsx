@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { BookOpen, Brain, FileText, Presentation } from "lucide-react";
+import { BookOpen, Brain, Sigma, FileText, Presentation } from "lucide-react";
 
 import { SiteHeader } from "@/components/site-header";
 import { useAuthSession } from "@/hooks/use-auth-session";
@@ -21,6 +21,7 @@ export const Route = createFileRoute("/_authenticated/dashboard")({
 const tools = [
   { icon: FileText, title: "ڕاپۆرتی زانکۆیی", desc: "ڕاپۆرتێکی ئەکادیمی تەواو بە AI دروست بکە.", to: "/report" as const },
   { icon: Presentation, title: "سیمینار", desc: "سلایدی مۆدێرن و پیشەیی بۆ پێشکەشکردن.", to: "/seminar" as const },
+  { icon: Sigma, title: "پرسیاری بیرکاری", desc: "چارەسەری هەنگاو بە هەنگاوی پرسیارە بیرکارییەکان.", to: "/math" as const },
   { icon: Brain, title: "یاریدەدەری AI", desc: "پرسیار بکە و وەڵامی زیرەک وەربگرە.", to: "/assistant" as const },
 ];
 
@@ -38,7 +39,7 @@ function Dashboard() {
         </h1>
         <p className="mt-2 text-muted-foreground">ئەمڕۆ دەتەوێت چی دروست بکەیت؟</p>
 
-        <div className="mt-8 grid gap-4 sm:grid-cols-3">
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {tools.map((t) => {
             const { icon: Icon, title, desc } = t;
             const card = (
