@@ -13,9 +13,11 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as ResetPasswordRouteImport } from './routes/reset-password'
+import { Route as AuthenticatedAssistantRouteImport } from './routes/_authenticated/assistant'
 import { Route as AuthenticatedDashboardRouteImport } from './routes/_authenticated/dashboard'
 import { Route as AuthenticatedReportRouteImport } from './routes/_authenticated/report'
 import { Route as AuthenticatedSeminarRouteImport } from './routes/_authenticated/seminar'
+import { Route as ApiAssistantRouteImport } from './routes/api/assistant'
 import { Route as ApiReportRouteImport } from './routes/api/report'
 import { Route as ApiSeminarRouteImport } from './routes/api/seminar'
 import { Route as ApiSeminarImageRouteImport } from './routes/api/seminar-image'
@@ -39,6 +41,11 @@ const ResetPasswordRoute = ResetPasswordRouteImport.update({
   path: '/reset-password',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAssistantRoute = AuthenticatedAssistantRouteImport.update({
+  id: '/assistant',
+  path: '/assistant',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedDashboardRoute = AuthenticatedDashboardRouteImport.update({
   id: '/dashboard',
   path: '/dashboard',
@@ -53,6 +60,11 @@ const AuthenticatedSeminarRoute = AuthenticatedSeminarRouteImport.update({
   id: '/seminar',
   path: '/seminar',
   getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const ApiAssistantRoute = ApiAssistantRouteImport.update({
+  id: '/api/assistant',
+  path: '/api/assistant',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const ApiReportRoute = ApiReportRouteImport.update({
   id: '/api/report',
@@ -74,9 +86,11 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/assistant': typeof AuthenticatedAssistantRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/report': typeof AuthenticatedReportRoute
   '/seminar': typeof AuthenticatedSeminarRoute
+  '/api/assistant': typeof ApiAssistantRoute
   '/api/report': typeof ApiReportRoute
   '/api/seminar': typeof ApiSeminarRoute
   '/api/seminar-image': typeof ApiSeminarImageRoute
@@ -85,9 +99,11 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/assistant': typeof AuthenticatedAssistantRoute
   '/dashboard': typeof AuthenticatedDashboardRoute
   '/report': typeof AuthenticatedReportRoute
   '/seminar': typeof AuthenticatedSeminarRoute
+  '/api/assistant': typeof ApiAssistantRoute
   '/api/report': typeof ApiReportRoute
   '/api/seminar': typeof ApiSeminarRoute
   '/api/seminar-image': typeof ApiSeminarImageRoute
@@ -98,9 +114,11 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/reset-password': typeof ResetPasswordRoute
+  '/_authenticated/assistant': typeof AuthenticatedAssistantRoute
   '/_authenticated/dashboard': typeof AuthenticatedDashboardRoute
   '/_authenticated/report': typeof AuthenticatedReportRoute
   '/_authenticated/seminar': typeof AuthenticatedSeminarRoute
+  '/api/assistant': typeof ApiAssistantRoute
   '/api/report': typeof ApiReportRoute
   '/api/seminar': typeof ApiSeminarRoute
   '/api/seminar-image': typeof ApiSeminarImageRoute
@@ -111,9 +129,11 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/reset-password'
+    | '/assistant'
     | '/dashboard'
     | '/report'
     | '/seminar'
+    | '/api/assistant'
     | '/api/report'
     | '/api/seminar'
     | '/api/seminar-image'
@@ -122,9 +142,11 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/reset-password'
+    | '/assistant'
     | '/dashboard'
     | '/report'
     | '/seminar'
+    | '/api/assistant'
     | '/api/report'
     | '/api/seminar'
     | '/api/seminar-image'
@@ -134,9 +156,11 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/reset-password'
+    | '/_authenticated/assistant'
     | '/_authenticated/dashboard'
     | '/_authenticated/report'
     | '/_authenticated/seminar'
+    | '/api/assistant'
     | '/api/report'
     | '/api/seminar'
     | '/api/seminar-image'
@@ -147,6 +171,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
+  ApiAssistantRoute: typeof ApiAssistantRoute
   ApiReportRoute: typeof ApiReportRoute
   ApiSeminarRoute: typeof ApiSeminarRoute
   ApiSeminarImageRoute: typeof ApiSeminarImageRoute
@@ -182,6 +207,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ResetPasswordRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/assistant': {
+      id: '/_authenticated/assistant'
+      path: '/assistant'
+      fullPath: '/assistant'
+      preLoaderRoute: typeof AuthenticatedAssistantRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/dashboard': {
       id: '/_authenticated/dashboard'
       path: '/dashboard'
@@ -202,6 +234,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/seminar'
       preLoaderRoute: typeof AuthenticatedSeminarRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/api/assistant': {
+      id: '/api/assistant'
+      path: '/api/assistant'
+      fullPath: '/api/assistant'
+      preLoaderRoute: typeof ApiAssistantRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/api/report': {
       id: '/api/report'
@@ -228,12 +267,14 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAssistantRoute: typeof AuthenticatedAssistantRoute
   AuthenticatedDashboardRoute: typeof AuthenticatedDashboardRoute
   AuthenticatedReportRoute: typeof AuthenticatedReportRoute
   AuthenticatedSeminarRoute: typeof AuthenticatedSeminarRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAssistantRoute: AuthenticatedAssistantRoute,
   AuthenticatedDashboardRoute: AuthenticatedDashboardRoute,
   AuthenticatedReportRoute: AuthenticatedReportRoute,
   AuthenticatedSeminarRoute: AuthenticatedSeminarRoute,
@@ -247,6 +288,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
+  ApiAssistantRoute: ApiAssistantRoute,
   ApiReportRoute: ApiReportRoute,
   ApiSeminarRoute: ApiSeminarRoute,
   ApiSeminarImageRoute: ApiSeminarImageRoute,
