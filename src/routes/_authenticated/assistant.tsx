@@ -25,7 +25,7 @@ function Assistant() {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const end = useRef<HTMLDivElement>(null);
-  useEffect(() => end.current?.scrollIntoView({ behavior: "smooth" }), [messages]);
+  useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
 
   async function send() {
     const text = input.trim();
