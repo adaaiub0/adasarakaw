@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add handwritten-photo math submissions and verify photo-only solving and follow-up questions.
+
 - [x] Add auth page at `/auth` with `?mode=signup` and `?mode=login` (matches live site design)
 - [x] Enable email/password sign-in on the backend
 - [x] Create `public.profiles` table (display name, username, avatar) with RLS + signup trigger

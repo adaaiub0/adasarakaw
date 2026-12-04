@@ -12,6 +12,8 @@ export const Route = createFileRoute("/_authenticated/assistant")({
       { name: "description", content: "پرسیار بکە و وەڵامی زیرەک وەربگرە." },
       { property: "og:title", content: "یاریدەدەری AI — Sarakaw Dev" },
       { property: "og:description", content: "پرسیار بکە و وەڵامی زیرەک وەربگرە." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
     ],
   }),
   component: Assistant,

@@ -19,7 +19,6 @@ import { Route as AuthenticatedMathRouteImport } from './routes/_authenticated/m
 import { Route as AuthenticatedReportRouteImport } from './routes/_authenticated/report'
 import { Route as AuthenticatedSeminarRouteImport } from './routes/_authenticated/seminar'
 import { Route as ApiAssistantRouteImport } from './routes/api/assistant'
-import { Route as ApiMathRouteImport } from './routes/api/math'
 import { Route as ApiReportRouteImport } from './routes/api/report'
 import { Route as ApiSeminarRouteImport } from './routes/api/seminar'
 import { Route as ApiSeminarImageRouteImport } from './routes/api/seminar-image'
@@ -73,11 +72,6 @@ const ApiAssistantRoute = ApiAssistantRouteImport.update({
   path: '/api/assistant',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ApiMathRoute = ApiMathRouteImport.update({
-  id: '/api/math',
-  path: '/api/math',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiReportRoute = ApiReportRouteImport.update({
   id: '/api/report',
   path: '/api/report',
@@ -104,7 +98,6 @@ export interface FileRoutesByFullPath {
   '/report': typeof AuthenticatedReportRoute
   '/seminar': typeof AuthenticatedSeminarRoute
   '/api/assistant': typeof ApiAssistantRoute
-  '/api/math': typeof ApiMathRoute
   '/api/report': typeof ApiReportRoute
   '/api/seminar': typeof ApiSeminarRoute
   '/api/seminar-image': typeof ApiSeminarImageRoute
@@ -119,7 +112,6 @@ export interface FileRoutesByTo {
   '/report': typeof AuthenticatedReportRoute
   '/seminar': typeof AuthenticatedSeminarRoute
   '/api/assistant': typeof ApiAssistantRoute
-  '/api/math': typeof ApiMathRoute
   '/api/report': typeof ApiReportRoute
   '/api/seminar': typeof ApiSeminarRoute
   '/api/seminar-image': typeof ApiSeminarImageRoute
@@ -136,7 +128,6 @@ export interface FileRoutesById {
   '/_authenticated/report': typeof AuthenticatedReportRoute
   '/_authenticated/seminar': typeof AuthenticatedSeminarRoute
   '/api/assistant': typeof ApiAssistantRoute
-  '/api/math': typeof ApiMathRoute
   '/api/report': typeof ApiReportRoute
   '/api/seminar': typeof ApiSeminarRoute
   '/api/seminar-image': typeof ApiSeminarImageRoute
@@ -153,7 +144,6 @@ export interface FileRouteTypes {
     | '/report'
     | '/seminar'
     | '/api/assistant'
-    | '/api/math'
     | '/api/report'
     | '/api/seminar'
     | '/api/seminar-image'
@@ -168,7 +158,6 @@ export interface FileRouteTypes {
     | '/report'
     | '/seminar'
     | '/api/assistant'
-    | '/api/math'
     | '/api/report'
     | '/api/seminar'
     | '/api/seminar-image'
@@ -184,7 +173,6 @@ export interface FileRouteTypes {
     | '/_authenticated/report'
     | '/_authenticated/seminar'
     | '/api/assistant'
-    | '/api/math'
     | '/api/report'
     | '/api/seminar'
     | '/api/seminar-image'
@@ -196,7 +184,6 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   ResetPasswordRoute: typeof ResetPasswordRoute
   ApiAssistantRoute: typeof ApiAssistantRoute
-  ApiMathRoute: typeof ApiMathRoute
   ApiReportRoute: typeof ApiReportRoute
   ApiSeminarRoute: typeof ApiSeminarRoute
   ApiSeminarImageRoute: typeof ApiSeminarImageRoute
@@ -274,13 +261,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiAssistantRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/api/math': {
-      id: '/api/math'
-      path: '/api/math'
-      fullPath: '/api/math'
-      preLoaderRoute: typeof ApiMathRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/report': {
       id: '/api/report'
       path: '/api/report'
@@ -330,7 +310,6 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   ResetPasswordRoute: ResetPasswordRoute,
   ApiAssistantRoute: ApiAssistantRoute,
-  ApiMathRoute: ApiMathRoute,
   ApiReportRoute: ApiReportRoute,
   ApiSeminarRoute: ApiSeminarRoute,
   ApiSeminarImageRoute: ApiSeminarImageRoute,
