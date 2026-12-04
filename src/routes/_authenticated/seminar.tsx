@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { BackgroundPicker, SeminarDeck, type SlideTheme } from "@/components/seminar-deck";
 import { supabase } from "@/integrations/supabase/client";
 import { wordsPerSlide } from "@/lib/seminar-prompt";
+import { SeminarTemplatePicker } from "@/components/seminar-template-picker";
+import type { SeminarTemplate } from "@/lib/seminar-templates";
 
 const SNAP_URL =
   "https://www.snapchat.com/@vx.ada00?sender_web_id=e01e63f9-a59b-4611-8004-8044d40a74b1";
@@ -83,6 +85,7 @@ function SeminarForm() {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState("");
   const [theme, setTheme] = useState<SlideTheme>("paper");
+  const [template, setTemplate] = useState<SeminarTemplate>("classic");
   const [resultLanguage, setResultLanguage] = useState("ku");
   const [resultUniversity, setResultUniversity] = useState("");
   const [autoImages, setAutoImages] = useState(true);
@@ -185,6 +188,7 @@ function SeminarForm() {
           <textarea rows={3} value={notes} onChange={(e) => setNotes(e.target.value)} className={field} />
         </label>
         <BackgroundPicker theme={theme} onChange={setTheme} />
+        <SeminarTemplatePicker template={template} onChange={setTemplate} />
         <label className="flex cursor-pointer items-start gap-3 rounded-lg border bg-background p-4 text-sm">
           <input type="checkbox" checked={autoImages} onChange={(event) => setAutoImages(event.target.checked)} className="mt-1 size-4 accent-primary" />
           <span><span className="block font-semibold">وێنەی AI بۆ هەموو سلایدەکان</span><span className="mt-1 block text-xs leading-5 text-muted-foreground">بۆ هەموو سلایدەکان، لە یەکەمەوە تا کۆتایی، وێنەیەکی گونجاو دروست دەکرێت.</span></span>
@@ -207,7 +211,7 @@ function SeminarForm() {
         </div>
       )}
 
-      {result && <SeminarDeck text={result} theme={theme} onThemeChange={setTheme} language={resultLanguage} university={resultUniversity} busy={busy} autoImages={autoImages} topic={title} />}
+      {result && <SeminarDeck text={result} theme={theme} onThemeChange={setTheme} template={template} onTemplateChange={setTemplate} language={resultLanguage} university={resultUniversity} busy={busy} autoImages={autoImages} topic={title} />}
       <Link to="/dashboard" className="mt-6 inline-block text-sm text-muted-foreground">← گەڕانەوە بۆ داشبۆرد</Link>
     </>
   );

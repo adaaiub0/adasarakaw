@@ -62,6 +62,18 @@
 .deck-theme-ocean { --slide-bg: #e8f4f6; --slide-ink: #173e4d; --slide-accent: #00788b; --slide-panel: #d1e8ed; --slide-muted: #466875; }
 .deck-theme-rose { --slide-bg: #f9eaee; --slide-ink: #4b2738; --slide-accent: #a82754; --slide-panel: #f0d8e1; --slide-muted: #805569; }
 .deck-swatch { background: var(--slide-bg); color: var(--slide-ink); border-color: var(--slide-muted); }
+.seminar-template-choice { display: flex; flex-direction: column; height: auto; min-width: 0; white-space: normal; padding: 10px; border-radius: 8px; gap: 10px; }
+.seminar-template-preview { width: 100%; aspect-ratio: 16 / 9; position: relative; background: var(--secondary); border: 1px solid var(--border); overflow: hidden; border-radius: 4px; }
+.template-preview-heading { position: absolute; top: 18%; left: 8%; width: 43%; height: 8%; background: var(--foreground); }
+.template-preview-lines { position: absolute; top: 36%; left: 8%; width: 43%; height: 47%; display: grid; gap: 6%; }
+.template-preview-lines i { display: block; background: var(--card); border-inline-start: 2px solid var(--primary); }
+.template-preview-photo { position: absolute; inset: 16% 7% 16% 58%; display: grid; place-items: center; background: var(--primary); color: var(--primary-foreground); }
+.template-preview-editorial { border-top: 3px solid var(--primary); }
+.template-preview-editorial .template-preview-photo { inset: 16% 58% 16% 7%; }
+.template-preview-editorial .template-preview-heading, .template-preview-editorial .template-preview-lines { left: 49%; }
+.template-preview-editorial .template-preview-lines i, .template-preview-minimal .template-preview-lines i { background: transparent; border-inline-start: 0; border-bottom: 1px solid var(--muted-foreground); }
+.template-preview-minimal .template-preview-heading { width: 35%; height: 5%; }
+.template-preview-minimal .template-preview-photo { inset: 22% 10% 22% 60%; background: var(--card); color: var(--primary); border: 1px solid var(--border); }
 .deck-slide-host { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; background: var(--slide-bg); }
 .slide-content {
   width: 1920px; height: 1080px; position: absolute; left: 50%; top: 50%; margin-left: -960px; margin-top: -540px;
@@ -104,6 +116,19 @@
 .slide-bookend .slide-photo { height: 680px; }
 .slide-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .slide-photo::after { content: ""; position: absolute; inset: 55% 0 0; background: linear-gradient(transparent, color-mix(in srgb, var(--slide-bg) 82%, transparent)); pointer-events: none; }
+.deck-template-editorial .slide-content { border-top: 12px solid var(--slide-accent); }
+.deck-template-editorial .slide-ambient, .deck-template-minimal .slide-ambient { display: none; }
+.deck-template-editorial .slide-has-photo .slide-main { grid-template-columns: minmax(0, .88fr) minmax(0, 1.12fr); }
+.deck-template-editorial .slide-has-photo .slide-photo { grid-column: 1; grid-row: 1; }
+.deck-template-editorial .slide-has-photo .slide-copy { grid-column: 2; grid-row: 1; }
+.deck-template-editorial .slide-content[dir="ltr"] h2 { font-family: Georgia, "Times New Roman", serif; }
+.deck-template-editorial .slide-point, .deck-template-minimal .slide-point { background: transparent; box-shadow: none; border-inline-start: 0; border-bottom: 1px solid var(--slide-muted); border-radius: 0; }
+.deck-template-editorial .slide-photo, .deck-template-minimal .slide-photo { border-radius: 0; box-shadow: none; }
+.deck-template-editorial .slide-photo::after, .deck-template-minimal .slide-photo::after { display: none; }
+.deck-template-minimal .slide-photo { height: 570px; border: 0; }
+.deck-template-minimal .slide-bookend .slide-photo { height: 610px; }
+.deck-template-minimal .slide-kicker { border-inline-start: 5px solid var(--slide-accent); padding-inline-start: 18px; }
+.deck-template-minimal .slide-title-lg { font-size: 80px; }
 .slide-five .slide-heading { margin-bottom: 22px; }
 .slide-five .slide-points, .slide-five.slide-has-photo .slide-points { gap: 12px; }
 .slide-five .slide-point, .slide-five.slide-has-photo .slide-point { padding: 10px 22px; gap: 18px; }

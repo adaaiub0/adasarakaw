@@ -1,4 +1,5 @@
 import type { SeminarSlide } from "@/lib/seminar-slides";
+import type { SeminarTemplate } from "@/lib/seminar-templates";
 
 export type SeminarPptxTheme = "paper" | "charcoal" | "forest" | "cherry" | "ocean" | "rose";
 
@@ -10,6 +11,7 @@ interface SeminarPptxOptions {
   university: string;
   notes?: Record<number, string | undefined>;
   images?: Record<number, string | undefined>;
+  template?: SeminarTemplate;
 }
 
 const POWERPOINT_MIME = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
@@ -52,7 +54,7 @@ async function photoForPowerPoint(source: string) {
   return canvas.toDataURL("image/jpeg", 0.88).replace(/^data:/, "");
 }
 
-export async function createSeminarPptx({ topic, slides, theme, language, university, notes = {}, images = {} }: SeminarPptxOptions) {
+export async function createSeminarPptx({ topic, slides, theme, language, university, notes = {}, images = {}, template = "classic" }: SeminarPptxOptions) {
   if (slides.length === 0) throw new Error("There are no slides to export");
   const { default: PptxGenJS } = await import("pptxgenjs");
   const presentation = new PptxGenJS();
@@ -85,6 +87,7 @@ export async function createSeminarPptx({ topic, slides, theme, language, univer
     slide.background = { color: palette.bg };
     slide.addNotes(notes[index] ?? item.notes ?? "");
 
+    if (template === "classic") {
     slide.addShape(presentation.ShapeType.ellipse, {
       x: -1.1, y: 5.25, w: 4.1, h: 4.1,
       fill: { color: palette.accent, transparency: 88 }, line: { color: palette.accent, transparency: 100 },
@@ -92,6 +95,11 @@ export async function createSeminarPptx({ topic, slides, theme, language, univer
     slide.addShape(presentation.ShapeType.ellipse, {
       x: 11.45, y: -1.3, w: 3.4, h: 3.4,
       fill: { color: palette.accent, transparency: 91 }, line: { color: palette.accent, transparency: 100 },
+    });
+    }
+    if (template === "editorial") slide.addShape(presentation.ShapeType.rect, {
+      x: 0, y: 0, w: SLIDE_W, h: 0.08,
+      fill: { color: palette.accent }, line: { color: palette.accent, transparency: 100 },
     });
     slide.addText(university || "Sarakaw Dev", {
       x: 0.65, y: 0.25, w: 5.7, h: 0.28, margin: 0, fontFace: FONT, fontSize: 9,
@@ -104,9 +112,11 @@ export async function createSeminarPptx({ topic, slides, theme, language, univer
 
     const bookend = index === 0 || index === slides.length - 1;
     const hasPhoto = Boolean(photo);
-    const copyX = hasPhoto && rtl ? 5.25 : 0.65;
+    const photoFirst = template === "editorial";
+    const copyOnRight = photoFirst ? !rtl : rtl;
+    const copyX = hasPhoto && copyOnRight ? 5.25 : 0.65;
     const copyW = hasPhoto ? 7.43 : 12.03;
-    const photoX = hasPhoto && rtl ? 0.65 : 8.25;
+    const photoX = hasPhoto && copyOnRight ? 0.65 : 8.25;
     const titleSize = bookend ? (item.title.length > 55 ? 30 : 40) : item.title.length > 55 ? 25 : 31;
 
     slide.addText(`${String(index + 1).padStart(2, "0")} / ${String(slides.length).padStart(2, "0")}`, {
@@ -115,7 +125,7 @@ export async function createSeminarPptx({ topic, slides, theme, language, univer
     });
     slide.addText(item.title, {
       x: copyX, y: bookend && !hasPhoto ? 1.35 : 1.2, w: copyW, h: bookend && !hasPhoto ? 1.45 : 1.05,
-      margin: 0, fontFace: FONT, fontSize: titleSize, bold: true, color: palette.ink,
+      margin: 0, fontFace: template === "editorial" && !rtl ? "Georgia" : FONT, fontSize: titleSize, bold: true, color: palette.ink,
       align, rtlMode: rtl, lang: textLanguage, valign: "middle", fit: "shrink", breakLine: false,
     });
 
@@ -139,13 +149,17 @@ export async function createSeminarPptx({ topic, slides, theme, language, univer
       const numberX = rtl ? copyX + copyW - accentW - numberW - 0.14 : copyX + 0.19;
       const textX = rtl ? copyX + 0.22 : copyX + accentW + numberW + 0.24;
       const textW = copyW - numberW - 0.65;
-      slide.addShape(presentation.ShapeType.roundRect, {
+      if (template === "classic") slide.addShape(presentation.ShapeType.roundRect, {
         x: copyX, y, w: copyW, h: rowHeight, rectRadius: 0.07,
         fill: { color: palette.panel }, line: { color: palette.panel },
       });
-      slide.addShape(presentation.ShapeType.rect, {
+      if (template === "classic") slide.addShape(presentation.ShapeType.rect, {
         x: accentX, y, w: accentW, h: rowHeight,
         fill: { color: palette.accent }, line: { color: palette.accent, transparency: 100 },
+      });
+      if (template !== "classic") slide.addShape(presentation.ShapeType.line, {
+        x: copyX, y: y + rowHeight, w: copyW, h: 0,
+        line: { color: palette.muted, width: 0.6, transparency: 55 },
       });
       slide.addText(String(pointIndex + 1).padStart(2, "0"), {
         x: numberX, y: y + 0.13, w: numberW, h: Math.max(0.25, rowHeight - 0.26), margin: 0,

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties }
 import { ArrowLeft, ArrowRight, Check, Clock3, Copy, Download, Grid2X2, ImagePlus, List, PencilLine, Loader2, Maximize, NotebookPen, Palette, PanelRight, Pause, Play, TimerReset, X } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { SeminarTemplatePicker } from "@/components/seminar-template-picker";
+import type { SeminarTemplate } from "@/lib/seminar-templates";
 import { supabase } from "@/integrations/supabase/client";
 import { deliverFile } from "@/lib/download-file";
 import { createSeminarPptx, seminarFileName } from "@/lib/seminar-pptx";
@@ -38,9 +40,10 @@ interface ScaledSlideProps {
   image?: string | undefined;
   imageLoading?: boolean | undefined;
   animated?: boolean;
+  template?: SeminarTemplate;
 }
 
-export function ScaledSlide({ slide, index, total, theme, language, university = "", image, imageLoading = false, animated = false }: ScaledSlideProps) {
+export function ScaledSlide({ slide, index, total, theme, language, university = "", image, imageLoading = false, animated = false, template = "classic" }: ScaledSlideProps) {
   const host = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0);
   useEffect(() => {
@@ -56,7 +59,7 @@ export function ScaledSlide({ slide, index, total, theme, language, university =
   const hasVisual = Boolean(image || imageLoading);
   const dense = slide.points.join(" ").length > 240;
   const longTitle = slide.title.length > 50;
-  return <div ref={host} className={`deck-slide-host deck-theme-${theme}`}>
+  return <div ref={host} className={`deck-slide-host deck-theme-${theme} deck-template-${template}`}>
     <article dir={language === "en" ? "ltr" : "rtl"} className={`slide-content ${bookend ? "slide-bookend" : ""} ${hasVisual ? "slide-has-photo" : ""} ${dense ? "slide-dense" : ""} ${longTitle ? "slide-long-title" : ""} ${slide.points.length >= 5 ? "slide-five" : ""} ${animated ? "slide-animated" : ""}`} style={{ "--scale": scale } as CSSProperties}>
       <div className="slide-ambient" aria-hidden="true" />
       <header className="slide-top"><span>{university || "Sarakaw Dev"}</span><span>SEMINAR / {String(index + 1).padStart(2, "0")}</span></header>
@@ -99,9 +102,11 @@ interface SeminarDeckProps {
   busy: boolean;
   autoImages: boolean;
   topic: string;
+  template?: SeminarTemplate;
+  onTemplateChange?: (template: SeminarTemplate) => void;
 }
 
-export function SeminarDeck({ text, theme, onThemeChange, language, university, busy, autoImages, topic }: SeminarDeckProps) {
+export function SeminarDeck({ text, theme, onThemeChange, language, university, busy, autoImages, topic, template = "classic", onTemplateChange }: SeminarDeckProps) {
   const baseSlides = useMemo(() => layoutSeminarSlides(parseSeminarSlides(text)), [text]);
   const [slideEdits, setSlideEdits] = useState<Record<number, { title?: string; points?: string[] }>>({});
   const slides = useMemo(() => baseSlides.map((item, i) => ({ ...item, title: slideEdits[i]?.title ?? item.title, points: slideEdits[i]?.points ?? item.points })), [baseSlides, slideEdits]);
@@ -200,7 +205,7 @@ export function SeminarDeck({ text, theme, onThemeChange, language, university, 
 
   useEffect(() => {
     setPptxFile(null);
-  }, [text, topic, theme, language, university, images, edits, slideEdits]);
+  }, [text, topic, theme, language, university, images, edits, slideEdits, template]);
 
   useEffect(() => {
     if (opened.current) return;
@@ -266,7 +271,7 @@ export function SeminarDeck({ text, theme, onThemeChange, language, university, 
   const preparePowerPoint = async () => {
     setPptxPreparing(true);
     try {
-      const blob = await createSeminarPptx({ topic, slides, theme, language, university, notes: edits, images });
+      const blob = await createSeminarPptx({ topic, slides, theme, language, university, notes: edits, images, template });
       setPptxFile({ blob, name: seminarFileName(topic) });
       toast.success("فایلی PowerPoint ئامادەیە، دوگمەی داگرتن دابگرە.");
     } catch {
@@ -277,7 +282,7 @@ export function SeminarDeck({ text, theme, onThemeChange, language, university, 
   };
 
   if (!slide) return null;
-  const renderSlide = (item: SeminarSlide, i: number, animated = false) => <ScaledSlide key={`${i}-${item.title}`} slide={item} index={i} total={slides.length} theme={theme} language={language} university={university} image={images[i]} imageLoading={imageLoading[i]} animated={animated} />;
+  const renderSlide = (item: SeminarSlide, i: number, animated = false) => <ScaledSlide key={`${i}-${item.title}-${template}`} slide={item} index={i} total={slides.length} theme={theme} language={language} university={university} image={images[i]} imageLoading={imageLoading[i]} animated={animated} template={template} />;
 
   const navigation = <div className="deck-navigation" dir="ltr">
     <Button variant="secondary" size="icon" disabled={current === 0} title="پێشوو" aria-label="Previous slide" onClick={() => setIndex(current - 1)}><ArrowLeft /></Button>
@@ -304,6 +309,7 @@ export function SeminarDeck({ text, theme, onThemeChange, language, university, 
       </div>
     </div>
     <BackgroundPicker theme={theme} onChange={onThemeChange} />
+    {onTemplateChange && <SeminarTemplatePicker template={template} onChange={onTemplateChange} disabled={pptxPreparing} />}
     {imageProgress.total > 0 && <div className="rounded-lg border bg-card p-3 text-sm" role="status" aria-label="image-progress">
       <div className="mb-2 flex justify-between gap-4"><span>{imageProgress.done < imageProgress.total ? "وێنە بەصرییەکان دروستدەکرێن..." : "وێنە بەصرییەکان ئامادەن"}</span><span>{imageProgress.done} / {imageProgress.total}</span></div>
       <div className="h-1.5 overflow-hidden rounded-full bg-muted"><div className="h-full bg-brand transition-all duration-500" style={{ width: `${(imageProgress.done / imageProgress.total) * 100}%` }} /></div>
@@ -340,6 +346,6 @@ export function SeminarDeck({ text, theme, onThemeChange, language, university, 
         {notes && <section className="deck-sidebar-section" aria-label="Presenter notes section"><h3 className="deck-sidebar-section-title"><NotebookPen className="size-4" /> تێبینی پێشکەشکار</h3><label className="deck-sidebar-notes"><span className="sr-only">تێبینی پێشکەشکار</span><textarea dir={language === "en" ? "ltr" : "rtl"} aria-label="Presenter notes" value={edits[current] ?? slide.notes} onChange={(event) => setEdits({ ...edits, [current]: event.target.value })} /></label></section>}
       </aside>
     </div>}
-    {printing && <div className="deck-print">{slides.map((item, i) => <div className={`deck-print-page deck-theme-${theme}`} key={`${i}-${item.title}`}><ScaledSlide slide={item} index={i} total={slides.length} theme={theme} language={language} university={university} image={images[i]} /></div>)}</div>}
+    {printing && <div className="deck-print">{slides.map((item, i) => <div className={`deck-print-page deck-theme-${theme}`} key={`${i}-${item.title}`}><ScaledSlide slide={item} index={i} total={slides.length} theme={theme} language={language} university={university} image={images[i]} template={template} /></div>)}</div>}
   </section>;
 }

@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Add selectable seminar templates and verify switching and PowerPoint export.
+
 - [x] Add handwritten-photo math submissions and verify photo-only solving and follow-up questions.
 
 - [x] Add auth page at `/auth` with `?mode=signup` and `?mode=login` (matches live site design)
