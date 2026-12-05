@@ -55,6 +55,50 @@
 }
 
 /* Presentation colors live here so previews, thumbnails and print share one master. */
+.scientific-popup {
+  --calc-shell: #252729; --calc-key-top: #454a4f; --calc-key-bottom: #202427;
+  --calc-lcd: #b9c6ae; --calc-lcd-ink: #20291d; --calc-digit: #f2f3ef; --calc-digit-ink: #222624;
+  --calc-action: #a6cc68; --calc-shift: #e8bd60; --calc-shadow: #00000070;
+  position: fixed; right: 16px; top: 76px; z-index: 60; width: 346px;
+  max-width: calc(100vw - 24px); max-height: calc(100dvh - 92px); overflow-y: auto;
+  padding: 16px; border: 1px solid var(--calc-key-top); border-radius: 8px;
+  background: var(--calc-shell); color: var(--foreground); box-shadow: 0 16px 40px var(--calc-shadow);
+  outline: none; animation: calculator-in .2s ease-out;
+}
+.calculator-lcd { margin-top: 14px; padding: 10px 12px; border: 3px solid var(--calc-key-bottom); border-radius: 3px; background: var(--calc-lcd); color: var(--calc-lcd-ink); box-shadow: inset 0 2px 6px var(--calc-shadow); font-family: monospace; }
+.calculator-expression { display: block; width: 100%; min-width: 0; height: 30px; background: transparent; color: inherit; font-size: 18px; outline: none; }
+.calculator-result { display: block; height: 36px; overflow-x: auto; text-align: right; font-size: 26px; white-space: nowrap; }
+.calculator-mode { height: 24px; padding: 0 10px; border-radius: 12px; background: var(--calc-key-bottom); font-size: 10px; color: var(--muted-foreground); }
+.calculator-mode[aria-pressed="true"] { color: var(--calc-action); }
+.calculator-solar { display: flex; width: 70px; height: 18px; background: var(--calc-key-bottom); border: 1px solid var(--border); }
+.calculator-solar i { flex: 1; border-right: 1px solid var(--border); }
+.calculator-key { height: 30px; min-width: 0; padding: 0 2px; border-radius: 5px; font-family: Arial, sans-serif; font-size: 12px; font-weight: 600; color: var(--foreground); background: linear-gradient(var(--calc-key-top), var(--calc-key-bottom)); border-top: 1px solid var(--calc-key-top); box-shadow: 0 3px 2px var(--calc-shadow); }
+.calculator-key:hover { filter: brightness(1.18); }
+.calculator-key:active { transform: translateY(2px); box-shadow: none; }
+.calculator-key-hint { display: block; height: 14px; text-align: center; font-size: 9px; color: var(--calc-shift); }
+.calculator-shift { color: var(--calc-shift); }
+.calculator-shift[aria-pressed="true"] { outline: 1px solid var(--calc-shift); }
+.calculator-number { height: 36px; font-size: 16px; }
+.calculator-digit { background: var(--calc-digit); color: var(--calc-digit-ink); }
+.calculator-clear { background: var(--calc-action); color: var(--calc-digit-ink); font-size: 12px; }
+@keyframes calculator-in { from { opacity: 0; transform: translateX(20px); } to { opacity: 1; transform: translateX(0); } }
+@media (max-width: 480px) { .scientific-popup { right: 12px; top: 88px; max-height: calc(100dvh - 100px); } }
+@media (max-height: 700px) {
+  .scientific-popup { padding: 12px; }
+  .scientific-popup header p { display: none; }
+  .scientific-popup .my-3 { margin-block: 6px; }
+  .scientific-popup .mb-3 { margin-bottom: 6px; }
+  .scientific-popup .mt-4 { margin-top: 8px; }
+  .scientific-popup .pt-3 { padding-top: 8px; }
+  .scientific-popup .gap-y-2 { row-gap: 4px; }
+  .calculator-lcd { margin-top: 6px; padding: 6px 10px; }
+  .calculator-expression { height: 24px; }
+  .calculator-result { height: 28px; font-size: 22px; }
+  .calculator-key { height: 25px; }
+  .calculator-key-hint { height: 11px; }
+  .calculator-number { height: 29px; }
+}
+@media (prefers-reduced-motion: reduce) { .scientific-popup { animation: none; } }
 .deck-theme-paper { --slide-bg: #f8fafb; --slide-ink: #172d35; --slide-accent: #007e87; --slide-panel: #e7eff1; --slide-muted: #566c74; }
 .deck-theme-charcoal { --slide-bg: #202426; --slide-ink: #f4f5f2; --slide-accent: #d0ed73; --slide-panel: #303638; --slide-muted: #b5bdb9; }
 .deck-theme-forest { --slide-bg: #123c34; --slide-ink: #f4faf4; --slide-accent: #cdea81; --slide-panel: #204d43; --slide-muted: #b5d2c5; }

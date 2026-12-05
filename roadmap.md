@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Move the math calculator into a handheld-style right-side popup and verify desktop and mobile use.
+
 - [x] Add and verify a scientific calculator keyboard on the math page.
 
 - [ ] Add selectable seminar templates and verify switching and PowerPoint export.

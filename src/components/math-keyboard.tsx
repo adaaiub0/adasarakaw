@@ -1,45 +1,78 @@
-import { useEffect, useState } from "react";
-import { Calculator, Delete, Eraser, ArrowUpToLine } from "lucide-react";
+import { useRef, useState } from "react";
+import * as DialogPrimitive from "@radix-ui/react-dialog";
+import { ArrowLeft, ArrowRight, ArrowUpToLine, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { calculateExpression, type AngleMode } from "@/lib/scientific-calculator";
+import { calculateExpression, editMathInput, type AngleMode } from "@/lib/scientific-calculator";
 
-const keys = [
-  ["sin", "sin("], ["cos", "cos("], ["tan", "tan("], ["(", "("], [")", ")"], ["⌫", "backspace"],
-  ["sin⁻¹", "asin("], ["cos⁻¹", "acos("], ["tan⁻¹", "atan("], ["ln", "ln("], ["log", "log("], ["C", "clear"],
-  ["√", "sqrt("], ["x²", "^2"], ["xʸ", "^"], ["π", "π"], ["e", "e"], ["÷", "÷"],
-  ["7", "7"], ["8", "8"], ["9", "9"], ["×", "×"], ["n!", "!"], ["%", "%"],
-  ["4", "4"], ["5", "5"], ["6", "6"], ["−", "−"], ["x", "x"], ["=", "="],
-  ["1", "1"], ["2", "2"], ["3", "3"], ["+", "+"], ["0", "0"], [".", "."],
+const scientificKeys = [
+  ["1/x", "^(-1)", "x!", "!"], ["√", "sqrt(", "x²", "^2"], ["x²", "^2", "x³", "^3"], ["xʸ", "^", "10ˣ", "10^"], ["log", "log(", "10ˣ", "10^"], ["ln", "ln(", "eˣ", "e^"],
+  ["(−)", "−", "−", "−"], ["π", "π", "e", "e"], ["%", "%", "%", "%"], ["sin", "sin(", "sin⁻¹", "asin("], ["cos", "cos(", "cos⁻¹", "acos("], ["tan", "tan(", "tan⁻¹", "atan("],
+  ["(", "(", "(", "("], [")", ")", ")", ")"], ["x", "x", "x", "x"], ["÷", "÷", "÷", "÷"], ["×", "×", "×", "×"], ["=", "=", "=", "="],
 ] as const;
+const numberKeys = ["7", "8", "9", "DEL", "AC", "4", "5", "6", "×", "÷", "1", "2", "3", "+", "−", "0", ".", "×10ˣ", "Ans", "="];
 
-export function MathKeyboard({ input, disabled, onKey }: { input: string; disabled: boolean; onKey: (key: string) => void }) {
+export function MathKeyboard({ open, onOpenChange, disabled, onInsert }: { open: boolean; onOpenChange: (open: boolean) => void; disabled: boolean; onInsert: (value: string) => void }) {
   const [mode, setMode] = useState<AngleMode>("DEG");
-  const [result, setResult] = useState<string | null>(null);
+  const [expression, setExpression] = useState("");
+  const [result, setResult] = useState("0");
+  const [shift, setShift] = useState(false);
   const [error, setError] = useState(false);
-  useEffect(() => { setResult(null); setError(false); }, [input, mode]);
-
+  const display = useRef<HTMLInputElement>(null);
+  function insert(key: string) {
+    const field = display.current;
+    const edited = editMathInput(expression, field?.selectionStart ?? expression.length, field?.selectionEnd ?? expression.length, key);
+    setExpression(edited.value.slice(0, 500)); setError(false); setShift(false);
+    requestAnimationFrame(() => { field?.focus({ preventScroll: true }); field?.setSelectionRange(edited.cursor, edited.cursor); });
+  }
+  function calculate() {
+    try { setResult(calculateExpression(expression, mode)); setError(false); }
+    catch { setError(true); }
+  }
+  function moveCursor(direction: number) {
+    const field = display.current;
+    if (!field) return;
+    const next = Math.max(0, Math.min(expression.length, (field.selectionStart ?? expression.length) + direction));
+    field.focus({ preventScroll: true }); field.setSelectionRange(next, next);
+  }
   return (
-    <section id="math-keyboard" aria-label="Scientific calculator keyboard" className="mt-3 rounded-lg border bg-card p-3" dir="ltr">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <span className="flex items-center gap-2 text-sm font-semibold"><Calculator className="size-4 text-primary" /> ژمێرەری زانستی</span>
-        <div className="flex gap-1" role="group" aria-label="Angle mode">
-          {(["DEG", "RAD"] as const).map((angle) => <Button key={angle} type="button" size="sm" variant={angle === mode ? "default" : "ghost"} aria-pressed={angle === mode} disabled={disabled} onClick={() => setMode(angle)}>{angle}</Button>)}
-        </div>
-      </div>
-      <div className="grid grid-cols-6 gap-1.5">
-        {keys.map(([label, value]) => <Button key={label} type="button" variant={/^\d$/.test(label) ? "outline" : "secondary"} disabled={disabled} title={value === "backspace" ? "سڕینەوەی پیت" : value === "clear" ? "پاککردنەوە" : label} aria-label={value === "backspace" ? "Backspace" : value === "clear" ? "Clear input" : label} className="h-10 min-w-0 px-1 font-mono text-base" onMouseDown={(event) => event.preventDefault()} onClick={() => onKey(value)}>
-          {value === "backspace" ? <Delete /> : value === "clear" ? <Eraser /> : label}
-        </Button>)}
-      </div>
-      <div className="mt-3 flex min-h-10 items-center gap-2 border-t pt-3">
-        <output aria-live="polite" className="min-w-0 flex-1 overflow-x-auto font-mono text-lg text-primary">{result !== null ? `= ${result}` : ""}</output>
-        {result !== null && <Button type="button" variant="outline" size="icon" aria-label="Use calculator result" title="بەکارهێنانی ئەنجام" disabled={disabled} onClick={() => onKey(result)}><ArrowUpToLine /></Button>}
-        <Button type="button" disabled={disabled || !input.trim()} aria-label="Calculate expression" onClick={() => {
-          try { setResult(calculateExpression(input, mode)); setError(false); }
-          catch { setResult(null); setError(true); }
-        }}><Calculator /> ژماردن</Button>
-      </div>
-      {error && <p role="alert" dir="rtl" className="mt-2 text-sm text-pink">دەربڕینێکی ژمارەیی تەواو بنووسە؛ بۆ هاوکێشەکان دوگمەی ناردن بەکاربهێنە.</p>}
-    </section>
+    <DialogPrimitive.Root open={open} onOpenChange={onOpenChange} modal={false}>
+      <DialogPrimitive.Portal>
+        <DialogPrimitive.Content id="math-keyboard" aria-describedby={undefined} className="scientific-popup" dir="ltr" onInteractOutside={(event) => event.preventDefault()}>
+          <header className="flex items-start justify-between gap-2">
+            <div><DialogPrimitive.Title className="text-lg font-extrabold italic">Sarakaw Dev</DialogPrimitive.Title><p className="text-[10px] text-muted-foreground">SCIENTIFIC CALCULATOR</p></div>
+            <Button type="button" variant="ghost" size="icon" aria-label="Close calculator" title="Close calculator" onClick={() => onOpenChange(false)}><X /></Button>
+          </header>
+          <div className="calculator-lcd">
+            <div className="mb-2 flex justify-between text-[10px]"><span>{shift ? "SHIFT" : "COMP"}</span><span>{mode}</span></div>
+            <input ref={display} aria-label="Calculator expression" value={expression} onChange={(event) => { setExpression(event.target.value); setError(false); }} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); calculate(); } }} maxLength={500} className="calculator-expression" autoComplete="off" spellCheck={false} />
+            <output aria-live="polite" className="calculator-result">{error ? "Math ERROR" : result}</output>
+          </div>
+          <div className="my-3 flex items-center justify-between gap-2">
+            <div className="flex gap-1" role="group" aria-label="Angle mode">{(["DEG", "RAD"] as const).map((angle) => <Button type="button" key={angle} size="sm" variant="ghost" className="calculator-mode" aria-pressed={mode === angle} onClick={() => { setMode(angle); setError(false); }}>{angle}</Button>)}</div>
+            <div className="calculator-solar" aria-hidden="true"><i /><i /><i /><i /></div>
+          </div>
+          <div className="mb-3 grid grid-cols-4 gap-2">
+            <Button type="button" variant="secondary" className="calculator-key calculator-shift" aria-pressed={shift} onClick={() => setShift(!shift)}>SHIFT</Button>
+            <Button type="button" variant="secondary" className="calculator-key" aria-label="Move cursor left" title="Move cursor left" onMouseDown={(event) => event.preventDefault()} onClick={() => moveCursor(-1)}><ArrowLeft /></Button>
+            <Button type="button" variant="secondary" className="calculator-key" aria-label="Move cursor right" title="Move cursor right" onMouseDown={(event) => event.preventDefault()} onClick={() => moveCursor(1)}><ArrowRight /></Button>
+            <Button type="button" variant="secondary" className="calculator-key" title="Reset calculator" onClick={() => { setExpression(""); setResult("0"); setError(false); setShift(false); }}>ON</Button>
+          </div>
+          <div className="grid grid-cols-6 gap-x-1.5 gap-y-2">
+            {scientificKeys.map(([label, value, alternate, alternateValue], index) => <div key={index} className="min-w-0"><span className="calculator-key-hint">{alternate}</span><Button type="button" variant="secondary" className="calculator-key w-full" title={shift ? alternate : label} onMouseDown={(event) => event.preventDefault()} onClick={() => insert(shift ? alternateValue : value)}>{shift ? alternate : label}</Button></div>)}
+          </div>
+          <div className="mt-4 grid grid-cols-5 gap-2">
+            {numberKeys.map((key) => <Button key={key} type="button" variant="secondary" className={`calculator-key calculator-number ${/^\d$|^\.$/.test(key) ? "calculator-digit" : ""} ${key === "AC" || key === "DEL" ? "calculator-clear" : ""}`} aria-label={key === "=" ? "Calculate expression" : key === "DEL" ? "Backspace" : key === "AC" ? "Clear calculator" : key} onMouseDown={(event) => event.preventDefault()} onClick={() => {
+              if (key === "=") calculate();
+              else if (key === "AC") { insert("clear"); setResult("0"); }
+              else insert(key === "DEL" ? "backspace" : key === "×10ˣ" ? "×10^" : key === "Ans" ? result : key);
+            }}>{key}</Button>)}
+          </div>
+          <div className="mt-4 flex gap-2 border-t pt-3">
+            <Button type="button" variant="outline" className="min-w-0 flex-1 text-xs" disabled={disabled || !expression.trim()} onClick={() => onInsert(expression)}><ArrowUpToLine /> Insert expression</Button>
+            <Button type="button" variant="outline" className="min-w-0 flex-1 text-xs" disabled={disabled || error} onClick={() => onInsert(result)}><ArrowUpToLine /> Insert result</Button>
+          </div>
+        </DialogPrimitive.Content>
+      </DialogPrimitive.Portal>
+    </DialogPrimitive.Root>
   );
 }

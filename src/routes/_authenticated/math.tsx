@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
-import { Sigma as Brain, Loader2, Send, Trash2, ImagePlus, X, Keyboard } from "lucide-react";
+import { Sigma as Brain, Loader2, Send, Trash2, ImagePlus, X, Calculator } from "lucide-react";
 
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
@@ -35,7 +35,7 @@ function MathSolver() {
   const [readingPhoto, setReadingPhoto] = useState(false);
   const photoInput = useRef<HTMLInputElement>(null);
   const questionInput = useRef<HTMLTextAreaElement>(null);
-  const [keyboardOpen, setKeyboardOpen] = useState(true);
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
   function insertKey(key: string) {
     const field = questionInput.current;
     const edited = editMathInput(input, field?.selectionStart ?? input.length, field?.selectionEnd ?? input.length, key);
@@ -116,7 +116,7 @@ function MathSolver() {
           <div ref={end} />
         </div>
 
-        <form onSubmit={(e) => { e.preventDefault(); void send(); }} className={`mt-4 bg-background py-3 ${keyboardOpen ? "" : "sticky bottom-0"}`}>
+        <form onSubmit={(e) => { e.preventDefault(); void send(); }} className="sticky bottom-0 mt-4 bg-background py-3">
           <input ref={photoInput} type="file" accept="image/jpeg,image/png,image/webp" aria-label="وێنەی پرسیار" className="hidden" disabled={busy || readingPhoto} onChange={async (e) => {
             const file = e.currentTarget.files?.[0];
             e.currentTarget.value = "";
@@ -150,12 +150,10 @@ function MathSolver() {
             {busy ? <Loader2 className="size-5 animate-spin" /> : <Send className="size-5 -scale-x-100" />}
           </Button>
           </div>
-          <div className="mt-2 flex justify-end">
-            <Button type="button" variant="ghost" size="sm" aria-label="Toggle scientific keyboard" aria-expanded={keyboardOpen} aria-controls="math-keyboard" onClick={() => setKeyboardOpen(!keyboardOpen)}><Keyboard /> ژمێرەری زانستی</Button>
-          </div>
-          {keyboardOpen && <MathKeyboard input={input} disabled={busy || readingPhoto} onKey={insertKey} />}
         </form>
       </main>
+      <Button type="button" variant="default" size="icon" className="fixed right-4 top-24 z-40 size-12 rounded-lg" aria-label="Open scientific calculator" aria-expanded={keyboardOpen} aria-controls="math-keyboard" title="Scientific calculator" onClick={() => setKeyboardOpen(!keyboardOpen)}><Calculator className="size-6" /></Button>
+      <MathKeyboard open={keyboardOpen} onOpenChange={setKeyboardOpen} disabled={busy || readingPhoto} onInsert={insertKey} />
     </div>
   );
 }
