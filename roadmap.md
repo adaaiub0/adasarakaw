@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Add and verify a scientific calculator keyboard on the math page.
+
 - [ ] Add selectable seminar templates and verify switching and PowerPoint export.
 
 - [x] Add handwritten-photo math submissions and verify photo-only solving and follow-up questions.

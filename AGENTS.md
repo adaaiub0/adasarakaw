@@ -31,6 +31,7 @@ use the editor.
 
 - AI calls go through server functions in src/lib/*.functions.ts (never src/server/, which is blocked from client bundles) using @lovable.dev/ai-gateway — keeps prompts and keys server-side.
 - Math photo questions use an authenticated streaming server function; validate and resize photos locally, and send inline image data without storing uploads publicly to keep handwritten work private.
+- The math keyboard inserts into the question's selection; local scientific evaluation uses mathjs with an allowlisted numeric grammar so equations still go to the math tutor.
 - Seminar presentation views use one 1920×1080 ScaledSlide and shared CSS palette tokens for canvas, overview, fullscreen and print; parse Markdown into slide data so presenter notes stay outside audience content.
 - Seminar templates are independent of background themes and content; pass the selected template through all slide views and PowerPoint export without regenerating text or photos.
 - Keep the PptxGenJS dependency patch for schema-ordered notes masters and only existing slide-master declarations; strict PowerPoint and phone readers require a valid package.

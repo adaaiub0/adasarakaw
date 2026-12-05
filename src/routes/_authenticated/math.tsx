@@ -1,12 +1,14 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
-import { Sigma as Brain, Loader2, Send, Trash2, ImagePlus, X } from "lucide-react";
+import { Sigma as Brain, Loader2, Send, Trash2, ImagePlus, X, Keyboard } from "lucide-react";
 
 import { SiteHeader } from "@/components/site-header";
 import { Button } from "@/components/ui/button";
 import { readMathPhoto, type MathMessage } from "@/lib/math-input";
 import { solveMath } from "@/lib/math.functions";
+import { MathKeyboard } from "@/components/math-keyboard";
+import { editMathInput } from "@/lib/scientific-calculator";
 
 export const Route = createFileRoute("/_authenticated/math")({
   head: () => ({
@@ -32,6 +34,17 @@ function MathSolver() {
   const [photo, setPhoto] = useState<string>("");
   const [readingPhoto, setReadingPhoto] = useState(false);
   const photoInput = useRef<HTMLInputElement>(null);
+  const questionInput = useRef<HTMLTextAreaElement>(null);
+  const [keyboardOpen, setKeyboardOpen] = useState(true);
+  function insertKey(key: string) {
+    const field = questionInput.current;
+    const edited = editMathInput(input, field?.selectionStart ?? input.length, field?.selectionEnd ?? input.length, key);
+    setInput(edited.value.slice(0, 8000));
+    requestAnimationFrame(() => {
+      field?.focus({ preventScroll: true });
+      field?.setSelectionRange(edited.cursor, edited.cursor);
+    });
+  }
   const solve = useServerFn(solveMath);
   const end = useRef<HTMLDivElement>(null);
   useEffect(() => { end.current?.scrollIntoView({ behavior: "smooth" }); }, [messages]);
@@ -103,7 +116,7 @@ function MathSolver() {
           <div ref={end} />
         </div>
 
-        <form onSubmit={(e) => { e.preventDefault(); void send(); }} className="sticky bottom-0 mt-4 bg-background py-3">
+        <form onSubmit={(e) => { e.preventDefault(); void send(); }} className={`mt-4 bg-background py-3 ${keyboardOpen ? "" : "sticky bottom-0"}`}>
           <input ref={photoInput} type="file" accept="image/jpeg,image/png,image/webp" aria-label="وێنەی پرسیار" className="hidden" disabled={busy || readingPhoto} onChange={async (e) => {
             const file = e.currentTarget.files?.[0];
             e.currentTarget.value = "";
@@ -122,6 +135,7 @@ function MathSolver() {
             {readingPhoto ? <Loader2 className="animate-spin" /> : <ImagePlus />}
           </Button>
           <textarea
+            ref={questionInput}
             value={input}
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); void send(); } }}
@@ -136,6 +150,10 @@ function MathSolver() {
             {busy ? <Loader2 className="size-5 animate-spin" /> : <Send className="size-5 -scale-x-100" />}
           </Button>
           </div>
+          <div className="mt-2 flex justify-end">
+            <Button type="button" variant="ghost" size="sm" aria-label="Toggle scientific keyboard" aria-expanded={keyboardOpen} aria-controls="math-keyboard" onClick={() => setKeyboardOpen(!keyboardOpen)}><Keyboard /> ژمێرەری زانستی</Button>
+          </div>
+          {keyboardOpen && <MathKeyboard input={input} disabled={busy || readingPhoto} onKey={insertKey} />}
         </form>
       </main>
     </div>
