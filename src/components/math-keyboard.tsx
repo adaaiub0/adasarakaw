@@ -11,14 +11,16 @@ const scientificKeys = [
 ] as const;
 const numberKeys = ["7", "8", "9", "DEL", "AC", "4", "5", "6", "×", "÷", "1", "2", "3", "+", "−", "0", ".", "×10ˣ", "Ans", "="];
 
-export function MathKeyboard({ open, onOpenChange, disabled, onInsert }: { open: boolean; onOpenChange: (open: boolean) => void; disabled: boolean; onInsert: (value: string) => void }) {
+export function MathKeyboard({ open, onOpenChange, disabled, onInsert, onKey }: { open: boolean; onOpenChange: (open: boolean) => void; disabled: boolean; onInsert: (value: string) => void ; onKey?: (key: string) => void }) {
   const [mode, setMode] = useState<AngleMode>("DEG");
   const [expression, setExpression] = useState("");
   const [result, setResult] = useState("0");
   const [shift, setShift] = useState(false);
   const [error, setError] = useState(false);
+  const [typing, setTyping] = useState(true);
   const display = useRef<HTMLInputElement>(null);
   function insert(key: string) {
+    if (typing && onKey) { if (!disabled) onKey(key); setShift(false); return; }
     const field = display.current;
     const edited = editMathInput(expression, field?.selectionStart ?? expression.length, field?.selectionEnd ?? expression.length, key);
     setExpression(edited.value.slice(0, 500)); setError(false); setShift(false);
@@ -49,6 +51,7 @@ export function MathKeyboard({ open, onOpenChange, disabled, onInsert }: { open:
           </div>
           <div className="my-3 flex items-center justify-between gap-2">
             <div className="flex gap-1" role="group" aria-label="Angle mode">{(["DEG", "RAD"] as const).map((angle) => <Button type="button" key={angle} size="sm" variant="ghost" className="calculator-mode" aria-pressed={mode === angle} onClick={() => { setMode(angle); setError(false); }}>{angle}</Button>)}</div>
+            <Button type="button" size="sm" variant="ghost" className="calculator-mode" aria-pressed={typing} title="Type the keys straight into your math question" onClick={() => setTyping(!typing)}>{typing ? "KEYBOARD" : "CALC"}</Button>
             <div className="calculator-solar" aria-hidden="true"><i /><i /><i /><i /></div>
           </div>
           <div className="mb-3 grid grid-cols-4 gap-2">
@@ -62,7 +65,7 @@ export function MathKeyboard({ open, onOpenChange, disabled, onInsert }: { open:
           </div>
           <div className="mt-4 grid grid-cols-5 gap-2">
             {numberKeys.map((key) => <Button key={key} type="button" variant="secondary" className={`calculator-key calculator-number ${/^\d$|^\.$/.test(key) ? "calculator-digit" : ""} ${key === "AC" || key === "DEL" ? "calculator-clear" : ""}`} aria-label={key === "=" ? "Calculate expression" : key === "DEL" ? "Backspace" : key === "AC" ? "Clear calculator" : key} onMouseDown={(event) => event.preventDefault()} onClick={() => {
-              if (key === "=") calculate();
+              if (key === "=" && !(typing && onKey)) calculate();
               else if (key === "AC") { insert("clear"); setResult("0"); }
               else insert(key === "DEL" ? "backspace" : key === "×10ˣ" ? "×10^" : key === "Ans" ? result : key);
             }}>{key}</Button>)}

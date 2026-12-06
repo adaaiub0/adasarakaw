@@ -153,7 +153,7 @@ function MathSolver() {
         </form>
       </main>
       <Button type="button" variant="default" size="icon" className="fixed right-4 top-24 z-40 size-12 rounded-lg" aria-label="Open scientific calculator" aria-expanded={keyboardOpen} aria-controls="math-keyboard" title="Scientific calculator" onClick={() => setKeyboardOpen(!keyboardOpen)}><Calculator className="size-6" /></Button>
-      <MathKeyboard open={keyboardOpen} onOpenChange={setKeyboardOpen} disabled={busy || readingPhoto} onInsert={insertKey} />
+      <MathKeyboard open={keyboardOpen} onOpenChange={setKeyboardOpen} disabled={busy || readingPhoto} onInsert={insertKey} onKey={insertKey} />
     </div>
   );
 }
