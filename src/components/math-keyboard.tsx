@@ -24,7 +24,7 @@ export function MathKeyboard({ open, onOpenChange, disabled, onInsert, onKey }: 
     const field = display.current;
     const edited = editMathInput(expression, field?.selectionStart ?? expression.length, field?.selectionEnd ?? expression.length, key);
     setExpression(edited.value.slice(0, 500)); setError(false); setShift(false);
-    requestAnimationFrame(() => { field?.focus({ preventScroll: true }); field?.setSelectionRange(edited.cursor, edited.cursor); });
+    requestAnimationFrame(() => { field?.setSelectionRange(edited.cursor, edited.cursor); });
   }
   function calculate() {
     try { setResult(calculateExpression(expression, mode)); setError(false); }
@@ -34,7 +34,7 @@ export function MathKeyboard({ open, onOpenChange, disabled, onInsert, onKey }: 
     const field = display.current;
     if (!field) return;
     const next = Math.max(0, Math.min(expression.length, (field.selectionStart ?? expression.length) + direction));
-    field.focus({ preventScroll: true }); field.setSelectionRange(next, next);
+    field.setSelectionRange(next, next);
   }
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange} modal={false}>
@@ -46,7 +46,7 @@ export function MathKeyboard({ open, onOpenChange, disabled, onInsert, onKey }: 
           </header>
           <div className="calculator-lcd">
             <div className="mb-2 flex justify-between text-[10px]"><span>{shift ? "SHIFT" : "COMP"}</span><span>{mode}</span></div>
-            <input ref={display} aria-label="Calculator expression" value={expression} onChange={(event) => { setExpression(event.target.value); setError(false); }} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); calculate(); } }} maxLength={500} className="calculator-expression" autoComplete="off" spellCheck={false} />
+            <input ref={display} aria-label="Calculator expression" inputMode="none" value={expression} onChange={(event) => { setExpression(event.target.value); setError(false); }} onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); calculate(); } }} maxLength={500} className="calculator-expression" autoComplete="off" spellCheck={false} />
             <output aria-live="polite" className="calculator-result">{error ? "Math ERROR" : result}</output>
           </div>
           <div className="my-3 flex items-center justify-between gap-2">

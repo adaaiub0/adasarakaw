@@ -41,7 +41,6 @@ function MathSolver() {
     const edited = editMathInput(input, field?.selectionStart ?? input.length, field?.selectionEnd ?? input.length, key);
     setInput(edited.value.slice(0, 8000));
     requestAnimationFrame(() => {
-      field?.focus({ preventScroll: true });
       field?.setSelectionRange(edited.cursor, edited.cursor);
     });
   }
