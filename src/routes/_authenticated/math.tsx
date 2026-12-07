@@ -77,7 +77,7 @@ function MathSolver() {
   }
 
   return (
-    <div dir="rtl" className="flex min-h-screen flex-col bg-background text-foreground">
+    <div dir="rtl" className={`${keyboardOpen ? "math-calc-open " : ""}flex min-h-screen flex-col bg-background text-foreground`}>
       <SiteHeader />
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col px-4 py-6">
         <div className="flex items-center justify-between gap-3">

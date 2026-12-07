@@ -39,7 +39,7 @@ export function MathKeyboard({ open, onOpenChange, disabled, onInsert, onKey }: 
   return (
     <DialogPrimitive.Root open={open} onOpenChange={onOpenChange} modal={false}>
       <DialogPrimitive.Portal>
-        <DialogPrimitive.Content id="math-keyboard" aria-describedby={undefined} className="scientific-popup" dir="ltr" onInteractOutside={(event) => event.preventDefault()}>
+        <DialogPrimitive.Content id="math-keyboard" aria-describedby={undefined} className="scientific-popup" data-typing={typing && !!onKey} dir="ltr" onInteractOutside={(event) => event.preventDefault()}>
           <header className="flex items-start justify-between gap-2">
             <div><DialogPrimitive.Title className="text-lg font-extrabold italic">Sarakaw Dev</DialogPrimitive.Title><p className="text-[10px] text-muted-foreground">SCIENTIFIC CALCULATOR</p></div>
             <Button type="button" variant="ghost" size="icon" aria-label="Close calculator" title="Close calculator" onClick={() => onOpenChange(false)}><X /></Button>
@@ -70,7 +70,7 @@ export function MathKeyboard({ open, onOpenChange, disabled, onInsert, onKey }: 
               else insert(key === "DEL" ? "backspace" : key === "×10ˣ" ? "×10^" : key === "Ans" ? result : key);
             }}>{key}</Button>)}
           </div>
-          <div className="mt-4 flex gap-2 border-t pt-3">
+          <div className="calculator-insert mt-4 flex gap-2 border-t pt-3">
             <Button type="button" variant="outline" className="min-w-0 flex-1 text-xs" disabled={disabled || !expression.trim()} onClick={() => onInsert(expression)}><ArrowUpToLine /> Insert expression</Button>
             <Button type="button" variant="outline" className="min-w-0 flex-1 text-xs" disabled={disabled || error} onClick={() => onInsert(result)}><ArrowUpToLine /> Insert result</Button>
           </div>
